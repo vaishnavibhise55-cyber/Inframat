@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="refresh" content="0; url=loginall.html" />
+  <title>GB Construction - Redirecting to Login Portal</title>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const role = (params.get('role') || '').toLowerCase();
+    const isFile = window.location.protocol === 'file:';
+    if (role === 'admin') {
+      window.location.href = isFile ? "../../login-admin.html" : "/login/admin";
+    } else if (role === 'manager') {
+      window.location.href = isFile ? "../../login-manager.html" : "/login/manager";
+    } else if (role === 'driver') {
+      window.location.href = isFile ? "../../login-driver.html" : "/login/driver";
+    } else {
+      window.location.href = isFile ? "../../login-user.html" : "/login/user";
+    }
+  </script>
+</head>
+<body style="background:#F3F7FC; color:#1e293b; font-family:sans-serif; display:flex; justify-content:center; align-items:center; height:100vh; margin:0;">
+  <div style="text-align:center;">
+    <h2 style="color:#0057D9; font-size:20px; margin-bottom:8px;">GB Construction Login Portal</h2>
+    <p style="color:#64748b; font-size:14px;">Redirecting to <a href="loginall.html" style="color:#0057D9; font-weight:bold;">Authentication Portal</a>...</p>
+  </div>
+</body>
+</html>

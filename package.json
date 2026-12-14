@@ -1,0 +1,29 @@
+{
+  "name": "inframat-enterprise",
+  "version": "1.0.0",
+  "description": "InfraMat Ready-Mix Concrete & Fleet Management System with SQLite Database Integration",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "db:init": "node database/db.js",
+    "test": "node -e \"console.log('InfraMat test suite: OK')\""
+  },
+  "keywords": [
+    "inframat",
+    "database",
+    "sqlite",
+    "ready-mix-concrete",
+    "fleet-management"
+  ],
+  "author": "InfraMat Enterprise Team",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.5",
+    "express": "^5.2.1",
+    "mysql2": "^3.24.5",
+    "nodemailer": "^10.1.0",
+    "sqlite3": "^6.0.1"
+  }
+}

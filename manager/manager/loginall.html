@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GB Construction - Login &amp; Authentication Portal</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Space Grotesk, Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Space Grotesk"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            gbLightBg: '#F3F7FC',
+            gbLightCard: '#ffffff',
+            gbLightBorder: '#e2e8f0',
+            gbBlue: '#0057D9',
+            gbCyan: '#00A8E8',
+            gbBlueLight: '#e0f2fe',
+            gbBlueHover: '#0044AD',
+            gbYellow: '#d97706',
+            gbYellowLight: '#fef3c7',
+            gbMuted: '#64748b'
+          },
+          boxShadow: {
+            'card': '0 10px 30px -5px rgba(0, 0, 0, 0.05), 0 4px 10px -2px rgba(0, 0, 0, 0.02)',
+            'card-hover': '0 20px 35px -5px rgba(0, 87, 217, 0.12), 0 8px 16px -4px rgba(0, 0, 0, 0.04)'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeIn {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    .spinner {
+      border: 2px solid rgba(0, 87, 217, 0.2);
+      border-left-color: #0057D9;
+      border-radius: 50%;
+      width: 16px;
+      height: 16px;
+      animation: spin 0.8s linear infinite;
+    }
+    .gb-canvas-bg {
+      background-color: #eef4fc;
+      background-image:
+        radial-gradient(at 10% 10%, rgba(0, 168, 232, 0.16) 0px, transparent 48%),
+        radial-gradient(at 90% 15%, rgba(0, 87, 217, 0.13) 0px, transparent 46%),
+        radial-gradient(at 50% 94%, rgba(56, 189, 248, 0.10) 0px, transparent 52%),
+        linear-gradient(to right, rgba(0, 87, 217, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 87, 217, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      background-attachment: fixed;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body class="gb-canvas-bg text-slate-800 min-h-screen flex flex-col font-sans antialiased selection:bg-[#0057D9] selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Header / Navigation Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="h-1 w-full bg-gradient-to-r from-[#0057D9] via-[#00A8E8] to-[#38BDF8]"></div>
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <button onclick="window.history.length > 1 ? window.history.back() : window.location.href='/'" title="Go to home" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-sm shrink-0">
+          <i class="fa-solid fa-arrow-left"></i> <span class="hidden sm:inline">Home</span>
+        </button>
+        <a href="/" class="flex items-center gap-3 group">
+          <div class="p-1 rounded-xl bg-slate-950 ring-1 ring-sky-400/50 shadow-sm">
+            <img src="../../assets/gb_construction_logo.jpg" alt="GB Construction Logo" class="w-8 h-8 object-contain rounded-lg" />
+          </div>
+          <div>
+            <span class="text-xl font-bold font-display tracking-tight text-slate-900 block leading-tight">GB Construction</span>
+            <span class="text-xs font-bold text-[#0057D9] tracking-wider uppercase">Ganesh Bhise Construction Portal</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
+        <button onclick="switchTab('login')" id="nav-login" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-[#0057D9] text-white shadow-sm">
+          <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Login
+        </button>
+        <button onclick="switchTab('register')" id="nav-register" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all duration-200">
+          <i class="fa-solid fa-user-plus mr-1.5"></i> Register
+        </button>
+        <button onclick="switchTab('forgot')" id="nav-forgot" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all duration-200">
+          <i class="fa-solid fa-key mr-1.5"></i> Forgot
+        </button>
+        <button onclick="switchTab('reset')" id="nav-reset" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all duration-200">
+          <i class="fa-solid fa-lock-reset mr-1.5"></i> Reset
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 flex items-center justify-center p-4 md:p-8">
+    <div class="w-full max-w-xl">
+
+      <!-- ================= 1. LOGIN PAGE (SEPARATE ROLE LOGIN) ================= -->
+      <section id="page-login" class="auth-page block animate-fadeIn">
+        <div class="bg-white border border-slate-200/90 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-200/60 relative overflow-hidden">
+          
+          <div class="text-center mb-6">
+            <span id="role-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 mb-3">
+              <i class="fa-solid fa-shield-halved" id="role-badge-icon"></i> <span id="role-badge-text">Separate Portal Login</span>
+            </span>
+            <h1 id="login-title" class="text-2xl sm:text-3xl font-black font-display text-slate-900 tracking-tight">Select Portal &amp; Sign In</h1>
+            <p id="login-subtitle" class="text-xs sm:text-sm text-slate-500 mt-1">Direct role-based workspace access for GB Construction</p>
+          </div>
+
+          <!-- 4 Separate Role Selection Tabs -->
+          <div class="mb-6">
+            <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5 flex items-center justify-between">
+              <span>Select Your Login Role:</span>
+              <span class="text-[11px] text-blue-600 font-semibold" id="active-role-indicator">Role: User (Client)</span>
+            </div>
+            
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <!-- Role 1: User / Customer -->
+              <button type="button" onclick="selectRole('User')" id="btn-role-user" class="role-selector-btn p-3 rounded-2xl border text-left transition flex flex-col justify-between border-blue-500 bg-blue-50/60 text-blue-900 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="w-7 h-7 rounded-xl bg-blue-600 text-white flex items-center justify-center text-xs shadow-sm">
+                    <i class="fa-solid fa-user"></i>
+                  </span>
+                  <span class="w-2 h-2 rounded-full bg-blue-600 active-dot"></span>
+                </div>
+                <div class="text-xs font-bold leading-tight">Customer</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">Contractor Client</div>
+              </button>
+
+              <!-- Role 2: Admin -->
+              <button type="button" onclick="selectRole('Admin')" id="btn-role-admin" class="role-selector-btn p-3 rounded-2xl border text-left transition flex flex-col justify-between border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="w-7 h-7 rounded-xl bg-amber-500 text-white flex items-center justify-center text-xs shadow-sm">
+                    <i class="fa-solid fa-shield-halved"></i>
+                  </span>
+                  <span class="w-2 h-2 rounded-full bg-amber-500 hidden active-dot"></span>
+                </div>
+                <div class="text-xs font-bold leading-tight">Admin</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">Director (MD)</div>
+              </button>
+
+              <!-- Role 3: Manager -->
+              <button type="button" onclick="selectRole('Manager')" id="btn-role-manager" class="role-selector-btn p-3 rounded-2xl border text-left transition flex flex-col justify-between border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="w-7 h-7 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xs shadow-sm">
+                    <i class="fa-solid fa-industry"></i>
+                  </span>
+                  <span class="w-2 h-2 rounded-full bg-indigo-600 hidden active-dot"></span>
+                </div>
+                <div class="text-xs font-bold leading-tight">Manager</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">Plant Operations</div>
+              </button>
+
+              <!-- Role 4: Driver -->
+              <button type="button" onclick="selectRole('Driver')" id="btn-role-driver" class="role-selector-btn p-3 rounded-2xl border text-left transition flex flex-col justify-between border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="w-7 h-7 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xs shadow-sm">
+                    <i class="fa-solid fa-truck-moving"></i>
+                  </span>
+                  <span class="w-2 h-2 rounded-full bg-emerald-600 hidden active-dot"></span>
+                </div>
+                <div class="text-xs font-bold leading-tight">Driver</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">Fleet Logistics</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Role Description Banner -->
+          <div id="role-info-card" class="mb-5 p-3.5 bg-blue-50/70 border border-blue-200/80 rounded-2xl flex items-start gap-3">
+            <div id="role-info-icon" class="text-blue-600 text-lg mt-0.5">
+              <i class="fa-solid fa-circle-info"></i>
+            </div>
+            <div class="text-xs leading-relaxed">
+              <span id="role-info-title" class="font-bold text-blue-900 block">Customer / Contractor Portal</span>
+              <span id="role-info-desc" class="text-slate-600 block mt-0.5">Book Ready-Mix Concrete &amp; Dambar paving mixes, track delivery mixer trucks, and download GST tax invoices.</span>
+            </div>
+          </div>
+
+          <!-- 1-Click Demo Login Quick Button -->
+          <div class="mb-5">
+            <button type="button" onclick="quickDemoLogin()" id="btn-demo-login" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 py-2.5 px-3 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-bolt text-amber-500"></i>
+              <span id="demo-login-label">⚡ 1-Click Demo Customer Login</span>
+            </button>
+          </div>
+
+          <!-- Login Form -->
+          <form id="form-login" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Email Address or Mobile</label>
+              <div class="relative">
+                <i class="fa-solid fa-envelope absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+                <input id="login-identifier" type="text" required placeholder="user@inframat.com or 9876543213" class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition">
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Password</label>
+                <button type="button" onclick="switchTab('forgot')" class="text-xs text-blue-600 font-semibold hover:underline">Forgot Password?</button>
+              </div>
+              <div class="relative">
+                <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+                <input id="login-password" type="password" required placeholder="Enter your password" class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-10 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition">
+                <button type="button" onclick="togglePasswordVisibility('login-password', this)" class="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-700">
+                  <i class="fa-solid fa-eye text-sm"></i>
+                </button>
+              </div>
+            </div>
+
+            <button id="btn-login-submit" type="submit" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-3 px-4 rounded-xl shadow-md transition duration-200 flex items-center justify-center gap-2">
+              <span id="btn-login-text">Sign In to Customer Workspace</span>
+              <i class="fa-solid fa-arrow-right text-sm" id="btn-login-icon"></i>
+            </button>
+          </form>
+
+          <div class="mt-6 text-center pt-4 border-t border-slate-200">
+            <p class="text-sm text-slate-600">
+              New client or contractor partner? 
+              <button onclick="switchTab('register')" class="text-blue-600 font-bold hover:underline">Register Account</button>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. REGISTER PAGE ================= -->
+      <section id="page-register" class="auth-page hidden animate-fadeIn">
+        <div class="bg-white border border-slate-200/90 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-200/60 relative overflow-hidden">
+          <div class="mb-6 text-center">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 mb-3">
+              <i class="fa-solid fa-user-plus"></i> Join GB Construction Suite
+            </span>
+            <h1 class="text-2xl font-bold font-display text-slate-900 tracking-tight">Create Account</h1>
+            <p class="text-sm text-slate-500 mt-1">Register for RMC and Dambar delivery access</p>
+          </div>
+
+          <form id="form-register" onsubmit="handleRegisterSubmit(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Full Name / Company Name</label>
+              <input id="reg-name" type="text" required placeholder="e.g. Ganesh Bhise or Patil Infra" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition">
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Mobile Number (10 Digits)</label>
+              <input id="reg-mobile" type="tel" required pattern="[0-9]{10}" placeholder="e.g. 9876543210" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition">
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Email Address</label>
+              <input id="reg-email" type="email" required placeholder="e.g. client@patilinfra.com" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition">
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">User Access Role</label>
+              <select id="reg-usertype" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition">
+                <option value="User">Customer / Contractor Client</option>
+                <option value="Driver">Logistics Driver</option>
+                <option value="Manager">Plant Operations Manager</option>
+                <option value="Admin">Administrator</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Create Password</label>
+              <input id="reg-password" type="password" required oninput="checkPasswordStrength(this.value)" placeholder="Enter strong password" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition">
+              <div class="mt-2 flex items-center gap-2">
+                <div class="h-1.5 flex-1 bg-slate-200 rounded-full overflow-hidden">
+                  <div id="strength-bar" class="h-full w-0 bg-rose-500 transition-all duration-300"></div>
+                </div>
+                <span id="strength-text" class="text-xs text-rose-500 font-semibold">Weak</span>
+              </div>
+            </div>
+
+            <button id="btn-register-submit" type="submit" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-3 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+              <span>Create Account</span>
+              <i class="fa-solid fa-arrow-right text-sm"></i>
+            </button>
+          </form>
+
+          <div class="mt-6 text-center pt-4 border-t border-slate-200">
+            <p class="text-sm text-slate-600">
+              Already have an account? 
+              <button onclick="switchTab('login')" class="text-blue-600 font-bold hover:underline">Sign In</button>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. FORGOT PASSWORD ================= -->
+      <section id="page-forgot" class="auth-page hidden animate-fadeIn">
+        <div class="bg-white border border-slate-200/90 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-200/60 relative overflow-hidden">
+          <div class="mb-6 text-center">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 mb-3">
+              <i class="fa-solid fa-envelope-circle-check"></i> Gmail OTP Verification
+            </span>
+            <h1 class="text-2xl font-bold font-display text-slate-900 tracking-tight">Recover Password</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">A 6-digit OTP will be sent directly to your <strong>Gmail</strong> inbox</p>
+          </div>
+
+          <!-- Step 1 Form: Enter Gmail / Email -->
+          <form id="forgot-step1-form" onsubmit="handleSendOtp(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Registered Gmail / Email Address</label>
+              <div class="relative">
+                <i class="fa-solid fa-envelope absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+                <input id="forgot-identifier" type="text" required placeholder="e.g. yourname@gmail.com or admin@inframat.com" class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition">
+              </div>
+            </div>
+
+            <button id="btn-otp-send" type="submit" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-3 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-paper-plane text-sm"></i>
+              <span id="btn-otp-send-text">Send OTP to Gmail</span>
+            </button>
+          </form>
+
+          <!-- Step 2 Form: Enter & Verify Gmail OTP -->
+          <form id="forgot-step2-form" onsubmit="handleVerifyOtp(event)" class="space-y-4 hidden">
+            <div class="p-4 bg-gradient-to-br from-blue-50 via-indigo-50/60 to-white border border-blue-200 rounded-2xl shadow-sm space-y-2.5">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm shadow-sm">
+                    <i class="fa-solid fa-envelope-open-text"></i>
+                  </span>
+                  <div>
+                    <div class="text-xs font-bold text-slate-800">OTP Sent to Gmail</div>
+                    <div class="text-[11px] text-slate-600 font-mono" id="otp-target-email">us****@gmail.com</div>
+                  </div>
+                </div>
+                <a href="https://mail.google.com" target="_blank" rel="noopener noreferrer" class="text-xs text-blue-600 font-bold hover:underline">
+                  Open Gmail <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                </a>
+              </div>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                Check your Gmail inbox (or Spam folder) for the 6-digit verification code. Valid for 10 minutes.
+              </p>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Enter 6-Digit Gmail OTP</label>
+                <button type="button" onclick="resendOtp()" class="text-xs text-blue-600 font-semibold hover:underline">Resend OTP</button>
+              </div>
+              <div class="relative">
+                <i class="fa-solid fa-shield-halved absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+                <input id="forgot-otp" type="text" inputmode="numeric" required maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit code from Gmail" class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 font-mono tracking-widest focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition">
+              </div>
+            </div>
+
+            <button id="btn-otp-verify" type="submit" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold py-3 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-check-circle"></i>
+              <span>Verify OTP &amp; Proceed</span>
+            </button>
+          </form>
+
+          <div class="mt-6 text-center pt-4 border-t border-slate-200">
+            <p class="text-sm text-slate-600">
+              Remember your password? 
+              <button onclick="switchTab('login')" class="text-blue-600 font-bold hover:underline">Back to Login</button>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. RESET PASSWORD ================= -->
+      <section id="page-reset" class="auth-page hidden animate-fadeIn">
+        <div class="bg-white border border-slate-200/90 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-200/60 relative overflow-hidden">
+          <div class="mb-6 text-center">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 mb-3">
+              <i class="fa-solid fa-lock-open"></i> OTP Verified
+            </span>
+            <h1 class="text-2xl font-bold font-display text-slate-900 tracking-tight">Set New Password</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Create a secure new password for your account</p>
+          </div>
+
+          <div class="mb-4 p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between text-xs">
+            <span class="text-slate-500">Account:</span>
+            <span class="font-bold text-slate-800" id="reset-account-label">User Account</span>
+          </div>
+
+          <form id="form-reset" onsubmit="handleResetPasswordSubmit(event)" class="space-y-4">
+            <input type="hidden" id="reset-target-id" value="">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">New Password (Min. 6 Characters)</label>
+              <div class="relative">
+                <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+                <input id="reset-new-pass" type="password" required minlength="6" placeholder="Enter new password" class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-10 py-2.5 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition">
+                <button type="button" onclick="togglePasswordVisibility('reset-new-pass', this)" class="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-700">
+                  <i class="fa-solid fa-eye text-sm"></i>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Confirm New Password</label>
+              <div class="relative">
+                <i class="fa-solid fa-lock-check absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+                <input id="reset-confirm-pass" type="password" required minlength="6" placeholder="Confirm new password" class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-10 py-2.5 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition">
+                <button type="button" onclick="togglePasswordVisibility('reset-confirm-pass', this)" class="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-700">
+                  <i class="fa-solid fa-eye text-sm"></i>
+                </button>
+              </div>
+            </div>
+
+            <button id="btn-reset-submit" type="submit" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-3 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-check"></i>
+              <span>Save Password &amp; Sign In</span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ================= 5. DASHBOARD LAUNCH VIEW ================= -->
+      <section id="page-dashboard" class="auth-page hidden animate-fadeIn">
+        <div class="bg-white border border-slate-200/90 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-200/60 text-center">
+          <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4 border border-emerald-200 shadow-sm">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <h2 class="text-2xl font-bold font-display text-slate-900" id="dash-username">Hello, User</h2>
+          <p class="text-sm text-blue-600 font-semibold mt-1" id="dash-role">Role: Administrator</p>
+          
+          <div class="my-6 p-4 bg-slate-50 rounded-2xl border border-slate-200 text-left text-xs space-y-2">
+            <div class="flex justify-between"><span class="text-slate-500 font-medium">Email:</span> <span id="dash-email" class="font-mono text-slate-800 font-semibold">...</span></div>
+            <div class="flex justify-between"><span class="text-slate-500 font-medium">Contact:</span> <span id="dash-mobile" class="font-mono text-slate-800 font-semibold">...</span></div>
+            <div class="flex justify-between"><span class="text-slate-500 font-medium">Assigned Access:</span> <span id="dash-role-tag" class="text-emerald-600 font-bold">Active</span></div>
+          </div>
+
+          <div id="role-dashboard-content" class="mb-6 p-4 bg-slate-50 rounded-2xl border border-slate-200 text-xs text-left"></div>
+
+          <a id="btn-launch-role-page" href="/admin" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+            <span>Enter GB Construction Workspace</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-6 text-center text-xs text-slate-500">
+    GB Construction (Ganesh Bhise Construction) &copy; 2026 • RMC &amp; Dambar Management System
+  </footer>
+
+  <!-- Database Client Connector SDK -->
+  <script src="../../js/db-client.js"></script>
+
+  <!-- Script Logic -->
+  <script>
+    let currentSelectedRole = 'User';
+
+    const roleConfigs = {
+      'User': {
+        name: 'Customer / Contractor',
+        badge: 'Customer Portal Login',
+        badgeIcon: 'fa-user',
+        badgeColor: 'bg-blue-50 text-blue-700 border-blue-200',
+        title: 'Customer Client Sign In',
+        subtitle: 'Material Booking & Delivery Tracking Portal',
+        demoUser: 'user@inframat.com',
+        demoPass: 'password123',
+        demoLabel: '⚡ 1-Click Demo Customer Login',
+        btnText: 'Sign In to Customer Workspace',
+        redirect: (window.location.protocol === 'file:') ? '../../user/admin.html/user.html' : '/user',
+        descTitle: 'Contractor &amp; Builder Client Workspace',
+        desc: 'Book Ready-Mix Concrete &amp; Dambar paving mixes, track active mixer dispatches, and download tax invoices.'
+      },
+      'Admin': {
+        name: 'Administrator',
+        badge: 'Admin Console Login',
+        badgeIcon: 'fa-shield-halved',
+        badgeColor: 'bg-amber-50 text-amber-800 border-amber-200',
+        title: 'Managing Director Sign In',
+        subtitle: 'Executive Clearance & Full Database Authority',
+        demoUser: 'admin@inframat.com',
+        demoPass: 'password123',
+        demoLabel: '⚡ 1-Click Demo Admin (Ganesh Bhise) Login',
+        btnText: 'Sign In as Administrator',
+        redirect: (window.location.protocol === 'file:') ? '../../user/admin.html/admin.html' : '/admin',
+        descTitle: 'Administrator Executive Clearance',
+        desc: 'Full oversight of 12 enterprise modules: RMC batching, hot mix plants, fleet dispatches, financial GST billing, and delete permissions.'
+      },
+      'Manager': {
+        name: 'Plant Manager',
+        badge: 'Plant Operations Login',
+        badgeIcon: 'fa-industry',
+        badgeColor: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        title: 'Plant Operations Sign In',
+        subtitle: 'Batching Plant & Production Management Portal',
+        demoUser: 'manager@inframat.com',
+        demoPass: 'password123',
+        demoLabel: '⚡ 1-Click Demo Plant Manager Login',
+        btnText: 'Sign In as Plant Manager',
+        redirect: (window.location.protocol === 'file:') ? 'manager.html' : '/manager',
+        descTitle: 'Plant Operations Manager Console',
+        desc: 'Control concrete batching plants, heated bitumen tanks, aggregate silos, mix quality control, and transit fleet dispatches.'
+      },
+      'Driver': {
+        name: 'Logistics Driver',
+        badge: 'Driver Portal Login',
+        badgeIcon: 'fa-truck-moving',
+        badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        title: 'Logistics Driver Sign In',
+        subtitle: 'Fleet Delivery & Weighment Slip Verification',
+        demoUser: 'driver@inframat.com',
+        demoPass: 'password123',
+        demoLabel: '⚡ 1-Click Demo Driver Login',
+        btnText: 'Sign In as Fleet Driver',
+        redirect: (window.location.protocol === 'file:') ? 'driver/driver.html' : '/driver',
+        descTitle: 'Logistics Driver Mobile Portal',
+        desc: 'Access site dispatch directions, upload signed delivery slip photos, record drum rotation logs, and customer drop-offs.'
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const roleParam = urlParams.get('role');
+      if (roleParam && roleConfigs[capitalize(roleParam)]) {
+        selectRole(capitalize(roleParam));
+      } else {
+        selectRole('User');
+      }
+
+      // Check if direct navigation to Forgot Password tab
+      const tabParam = urlParams.get('tab') || (window.location.hash ? window.location.hash.replace('#', '') : null);
+      if (tabParam && ['login', 'register', 'forgot', 'reset'].includes(tabParam)) {
+        switchTab(tabParam);
+      }
+    });
+
+    function capitalize(s) {
+      if (!s) return '';
+      return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+    }
+
+    function selectRole(role) {
+      currentSelectedRole = role;
+      const conf = roleConfigs[role] || roleConfigs['User'];
+
+      // Update Role Buttons
+      ['User', 'Admin', 'Manager', 'Driver'].forEach(r => {
+        const btn = document.getElementById('btn-role-' + r.toLowerCase());
+        const dot = btn.querySelector('.active-dot');
+        if (r === role) {
+          btn.className = "role-selector-btn p-3 rounded-2xl border text-left transition flex flex-col justify-between border-blue-500 bg-blue-50/70 text-blue-900 shadow-sm ring-2 ring-blue-500/20";
+          if (dot) dot.classList.remove('hidden');
+        } else {
+          btn.className = "role-selector-btn p-3 rounded-2xl border text-left transition flex flex-col justify-between border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700";
+          if (dot) dot.classList.add('hidden');
+        }
+      });
+
+      // Update Texts & Labels
+      document.getElementById('active-role-indicator').textContent = `Role: ${conf.name}`;
+      document.getElementById('role-badge-text').textContent = conf.badge;
+      document.getElementById('role-badge').className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${conf.badgeColor} mb-3`;
+      document.getElementById('role-badge-icon').className = `fa-solid ${conf.badgeIcon}`;
+      document.getElementById('login-title').textContent = conf.title;
+      document.getElementById('login-subtitle').textContent = conf.subtitle;
+      document.getElementById('demo-login-label').textContent = conf.demoLabel;
+      document.getElementById('btn-login-text').textContent = conf.btnText;
+
+      document.getElementById('role-info-title').innerHTML = conf.descTitle;
+      document.getElementById('role-info-desc').innerHTML = conf.desc;
+
+      // Update Placeholders
+      document.getElementById('login-identifier').placeholder = `${conf.demoUser} or registered mobile`;
+
+      // Sync with registration role dropdown
+      const regSelect = document.getElementById('reg-usertype');
+      if (regSelect) regSelect.value = role;
+    }
+
+    function quickDemoLogin() {
+      const conf = roleConfigs[currentSelectedRole] || roleConfigs['User'];
+      document.getElementById('login-identifier').value = conf.demoUser;
+      document.getElementById('login-password').value = conf.demoPass;
+      showToast(`Filled demo credentials for ${conf.name}!`, 'info');
+      // Auto-submit for effortless 1-click experience
+      document.getElementById('form-login').dispatchEvent(new Event('submit', { cancelable: true }));
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `p-4 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 border pointer-events-auto transition-all duration-300 ${
+        type === 'success' ? 'bg-emerald-50 border-emerald-300 text-emerald-800' :
+        type === 'error' ? 'bg-rose-50 border-rose-300 text-rose-800' :
+        'bg-blue-50 border-blue-300 text-blue-800'
+      }`;
+      toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-check-circle text-emerald-600' : type === 'error' ? 'fa-circle-exclamation text-rose-600' : 'fa-info-circle text-blue-600'}"></i> <span>${msg}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.auth-page').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.className = "nav-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all duration-200";
+      });
+
+      const activePage = document.getElementById('page-' + tabId);
+      const activeNav = document.getElementById('nav-' + tabId);
+      if (activePage) activePage.classList.remove('hidden');
+      if (activeNav) activeNav.className = "nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-blue-600 text-white shadow-sm";
+    }
+
+    function togglePasswordVisibility(fieldId, btn) {
+      const input = document.getElementById(fieldId);
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.innerHTML = '<i class="fa-solid fa-eye-slash text-sm"></i>';
+      } else {
+        input.type = 'password';
+        btn.innerHTML = '<i class="fa-solid fa-eye text-sm"></i>';
+      }
+    }
+
+    function checkPasswordStrength(val) {
+      const bar = document.getElementById('strength-bar');
+      const text = document.getElementById('strength-text');
+      if (val.length >= 8) {
+        bar.style.width = '100%';
+        bar.className = 'h-full bg-emerald-500 transition-all duration-300';
+        text.textContent = 'Strong';
+        text.className = 'text-xs text-emerald-600 font-semibold';
+      } else if (val.length >= 5) {
+        bar.style.width = '60%';
+        bar.className = 'h-full bg-amber-500 transition-all duration-300';
+        text.textContent = 'Medium';
+        text.className = 'text-xs text-amber-600 font-semibold';
+      } else {
+        bar.style.width = '30%';
+        bar.className = 'h-full bg-rose-500 transition-all duration-300';
+        text.textContent = 'Weak';
+        text.className = 'text-xs text-rose-500 font-semibold';
+      }
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const identifier = document.getElementById('login-identifier').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      if (!identifier || !password) {
+        showToast('Please enter your email/mobile and password.', 'error');
+        return;
+      }
+
+      const btnSubmit = document.getElementById('btn-login-submit');
+      btnSubmit.disabled = true;
+      btnSubmit.classList.add('opacity-70');
+
+      try {
+        let authResult = null;
+        if (window.InfraMatDB && window.InfraMatDB.auth) {
+          authResult = await window.InfraMatDB.auth.login(identifier, password);
+        }
+
+        if (!authResult || !authResult.user) {
+          showToast('Account not found or password incorrect.', 'error');
+          btnSubmit.disabled = false;
+          btnSubmit.classList.remove('opacity-70');
+          return;
+        }
+
+        const user = authResult.user;
+        const targetRole = currentSelectedRole;
+        
+        // Save session
+        localStorage.setItem('adminName', user.full_name);
+        localStorage.setItem('userName', user.full_name);
+        localStorage.setItem('userRole', user.role || targetRole);
+        localStorage.setItem('userEmail', user.email);
+        localStorage.setItem('userMobile', user.mobile);
+        localStorage.setItem('currentUser', JSON.stringify(user));
+        localStorage.setItem('inframat_logged_in', 'true');
+
+        showToast(`Login successful! Redirecting to ${user.role || targetRole} portal...`, 'success');
+
+        const conf = roleConfigs[user.role] || roleConfigs[targetRole] || roleConfigs['User'];
+        const targetUrl = conf.redirect;
+
+        setTimeout(() => {
+          window.location.href = targetUrl;
+        }, 600);
+
+      } catch (err) {
+        showToast(err.message || 'Login failed', 'error');
+      } finally {
+        btnSubmit.disabled = false;
+        btnSubmit.classList.remove('opacity-70');
+      }
+    }
+
+    async function handleRegisterSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const mobile = document.getElementById('reg-mobile').value.trim();
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      const password = document.getElementById('reg-password').value;
+      const role = document.getElementById('reg-usertype').value;
+
+      if (password.length < 6) {
+        showToast('Password must be at least 6 characters long.', 'error');
+        return;
+      }
+
+      try {
+        const newUser = { full_name: name, email, mobile, password, role };
+        if (window.InfraMatDB && window.InfraMatDB.auth) {
+          await window.InfraMatDB.auth.register(newUser);
+        }
+        showToast('Account registered successfully! Please sign in.', 'success');
+        selectRole(role);
+        document.getElementById('login-identifier').value = email;
+        document.getElementById('login-password').value = '';
+        switchTab('login');
+      } catch (err) {
+        showToast(err.message || 'Registration failed', 'error');
+      }
+    }
+
+    let currentForgotIdentifier = '';
+    let currentResetToken = '';
+
+    async function handleSendOtp(e) {
+      if (e) e.preventDefault();
+      const identifier = document.getElementById('forgot-identifier').value.trim();
+      if (!identifier) {
+        showToast('Please enter your Gmail or registered email address.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-otp-send');
+      const btnText = document.getElementById('btn-otp-send-text');
+      btn.disabled = true;
+      btnText.innerHTML = '<span class="inline-block animate-spin mr-1">⌛</span> Sending OTP to Gmail...';
+
+      try {
+        let res = null;
+        if (window.InfraMatDB && window.InfraMatDB.auth) {
+          res = await window.InfraMatDB.auth.forgotPassword(identifier);
+        } else {
+          const resp = await fetch('/api/auth/forgot-password', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ identifier })
+          });
+          res = await resp.json();
+        }
+
+        if (!res || !res.success) {
+          showToast(res ? res.error : 'Unable to send Gmail OTP.', 'error');
+          return;
+        }
+
+        currentForgotIdentifier = identifier;
+        currentResetToken = '';
+
+        const emailEl = document.getElementById('otp-target-email');
+        if (emailEl) emailEl.textContent = res.emailMasked || identifier;
+
+        showToast(`📧 OTP sent to Gmail (${res.emailMasked || 'your inbox'})!`, 'success');
+
+        document.getElementById('forgot-step1-form').classList.add('hidden');
+        document.getElementById('forgot-step2-form').classList.remove('hidden');
+        document.getElementById('forgot-otp').value = '';
+        document.getElementById('forgot-otp').focus();
+
+      } catch (err) {
+        showToast(err.message || 'Error sending Gmail OTP. Please try again.', 'error');
+      } finally {
+        btn.disabled = false;
+        btnText.innerHTML = 'Send OTP to Gmail';
+      }
+    }
+
+    function resendOtp() {
+      document.getElementById('forgot-step2-form').classList.add('hidden');
+      document.getElementById('forgot-step1-form').classList.remove('hidden');
+      handleSendOtp(null);
+    }
+
+    async function handleVerifyOtp(e) {
+      e.preventDefault();
+      const otp = document.getElementById('forgot-otp').value.trim();
+      const identifier = currentForgotIdentifier || document.getElementById('forgot-identifier').value.trim();
+
+      if (!otp || !/^\d{6}$/.test(otp)) {
+        showToast('Please enter the 6-digit OTP code from Gmail.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-otp-verify');
+      btn.disabled = true;
+
+      try {
+        let res = null;
+        if (window.InfraMatDB && window.InfraMatDB.auth) {
+          res = await window.InfraMatDB.auth.verifyOtp(identifier, otp);
+        } else {
+          const resp = await fetch('/api/auth/verify-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ identifier, otp })
+          });
+          res = await resp.json();
+        }
+
+        if (!res || !res.success) {
+          showToast(res ? res.error : 'Invalid OTP code. Please check your Gmail inbox.', 'error');
+          return;
+        }
+
+        currentResetToken = res.resetToken || '';
+        showToast('Gmail OTP verified successfully! Now set your new password.', 'success');
+
+        // Setup Reset Form
+        document.getElementById('reset-target-id').value = identifier;
+        document.getElementById('reset-account-label').textContent = identifier;
+        document.getElementById('reset-new-pass').value = '';
+        document.getElementById('reset-confirm-pass').value = '';
+
+        switchTab('reset');
+
+      } catch (err) {
+        showToast(err.message || 'OTP verification failed.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function handleResetPasswordSubmit(e) {
+      e.preventDefault();
+      const identifier = document.getElementById('reset-target-id').value.trim() || currentForgotIdentifier || document.getElementById('forgot-identifier').value.trim();
+      const newPass = document.getElementById('reset-new-pass').value;
+      const confirmPass = document.getElementById('reset-confirm-pass').value;
+
+      if (!identifier) {
+        showToast('Account identifier missing. Please request a new OTP.', 'error');
+        switchTab('forgot');
+        return;
+      }
+
+      if (newPass !== confirmPass) {
+        showToast('Passwords do not match.', 'error');
+        return;
+      }
+
+      if (newPass.length < 6) {
+        showToast('Password must be at least 6 characters long.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-reset-submit');
+      btn.disabled = true;
+
+      try {
+        let res = null;
+        if (window.InfraMatDB && window.InfraMatDB.auth) {
+          res = await window.InfraMatDB.auth.resetPassword(identifier, newPass, currentResetToken);
+        } else {
+          const resp = await fetch('/api/auth/reset-password', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ identifier, newPassword: newPass, resetToken: currentResetToken })
+          });
+          res = await resp.json();
+        }
+
+        if (!res || !res.success) {
+          showToast(res ? res.error : 'Failed to update password.', 'error');
+          return;
+        }
+
+        showToast('Password updated successfully! Please sign in with your new password.', 'success');
+        document.getElementById('login-identifier').value = identifier;
+        document.getElementById('login-password').value = newPass;
+        switchTab('login');
+
+      } catch (err) {
+        showToast(err.message || 'Failed to update password.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login - GB Construction Executive Portal</title>
+  <meta name="description" content="Dedicated Administrator and Executive login portal for GB Construction Ready-Mix Concrete and Dambar plant operations." />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Space Grotesk, Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Space Grotesk"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            adminDark: '#0B1324',
+            adminNavy: '#111C33',
+            gbBlue: '#0057D9',
+            gbCyan: '#00A8E8',
+            adminGold: '#D97706',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .gb-canvas-bg {
+      background-color: #eef4fc;
+      background-image:
+        radial-gradient(at 10% 10%, rgba(0, 168, 232, 0.16) 0px, transparent 48%),
+        radial-gradient(at 90% 15%, rgba(0, 87, 217, 0.13) 0px, transparent 46%),
+        radial-gradient(at 50% 94%, rgba(217, 119, 6, 0.08) 0px, transparent 52%),
+        linear-gradient(to right, rgba(0, 87, 217, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 87, 217, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      background-attachment: fixed;
+    }
+    .admin-card-shadow {
+      box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.14), 0 4px 16px -4px rgba(0, 87, 217, 0.10);
+    }
+  </style>
+</head>
+<body class="gb-canvas-bg text-slate-800 min-h-screen flex flex-col font-sans antialiased selection:bg-[#0057D9] selection:text-white">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="h-1 w-full bg-gradient-to-r from-[#0057D9] via-[#00A8E8] to-amber-500"></div>
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <a href="/" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+          <i class="fa-solid fa-arrow-left"></i> <span>Home</span>
+        </a>
+        <a href="/" class="flex items-center gap-2.5">
+          <div class="p-1 rounded-xl bg-slate-950 ring-1 ring-sky-400/50 shadow-sm">
+            <img src="/assets/gb_construction_logo.jpg" alt="GB Construction Logo" class="w-8 h-8 object-contain rounded-lg" />
+          </div>
+          <div>
+            <span class="text-base font-bold font-display tracking-tight text-slate-900 block leading-tight">GB Construction</span>
+            <span class="text-[10px] font-bold text-[#0057D9] tracking-wider uppercase">Executive Console</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Quick Links to Other Portals -->
+      <div class="flex items-center gap-2 text-xs">
+        <span class="text-slate-500 hidden sm:inline text-[11px] font-medium">Other Portals:</span>
+        <a href="/login/manager" class="text-slate-700 hover:text-slate-900 hover:border-sky-300 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200 transition text-[11px] font-semibold">
+          <i class="fa-solid fa-industry text-[#0284C7] mr-1"></i> Manager
+        </a>
+        <a href="/login/driver" class="text-slate-700 hover:text-slate-900 hover:border-emerald-300 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200 transition text-[11px] font-semibold">
+          <i class="fa-solid fa-truck-moving text-emerald-600 mr-1"></i> Driver
+        </a>
+        <a href="/login/user" class="text-slate-700 hover:text-slate-900 hover:border-blue-300 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200 transition text-[11px] font-semibold">
+          <i class="fa-solid fa-user text-[#0057D9] mr-1"></i> Customer
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Login Card Container -->
+  <main class="flex-1 flex items-center justify-center p-4 md:p-8">
+    <div class="w-full max-w-md">
+
+      <!-- Admin Login Card -->
+      <div class="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 relative overflow-hidden admin-card-shadow">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0057D9] via-[#00A8E8] to-amber-500"></div>
+        
+        <!-- Top Executive Badge -->
+        <div class="flex items-center justify-between mb-6 pt-1">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>Administrator Access</span>
+          </div>
+          <span class="text-[11px] font-mono text-[#0057D9] bg-sky-50 border border-sky-200 px-2.5 py-0.5 rounded-full font-semibold">Security L3</span>
+        </div>
+
+        <div class="mb-6">
+          <h1 class="text-2xl sm:text-3xl font-bold font-display text-slate-900 tracking-tight">Admin Console Login</h1>
+          <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+            Managing Director &amp; Executive Administrator access. Full authority over database records, user permissions, and master controls.
+          </p>
+        </div>
+
+        <!-- Admin Form -->
+        <form id="admin-login-form" onsubmit="handleAdminLogin(event)" class="space-y-4">
+          
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Admin Email or Mobile</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
+                <i class="fa-solid fa-envelope"></i>
+              </span>
+              <input 
+                type="text" 
+                id="admin-identifier" 
+                value="admin@inframat.com" 
+                required 
+                placeholder="admin@inframat.com or 9876543210" 
+                class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0057D9] focus:bg-white focus:ring-2 focus:ring-sky-500/20 transition shadow-sm font-medium"
+              />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Admin Password</label>
+              <a href="/forgot" class="text-xs text-[#0057D9] hover:text-[#0044AD] font-semibold transition">Forgot Password?</a>
+            </div>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
+                <i class="fa-solid fa-lock"></i>
+              </span>
+              <input 
+                type="password" 
+                id="admin-password" 
+                value="admin123" 
+                required 
+                placeholder="Enter admin password" 
+                class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-11 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0057D9] focus:bg-white focus:ring-2 focus:ring-sky-500/20 transition shadow-sm font-medium"
+              />
+              <button 
+                type="button" 
+                onclick="togglePasswordVisibility('admin-password', this)" 
+                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 transition"
+              >
+                <i class="fa-solid fa-eye text-sm"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Credentials Quick Assist -->
+          <div class="p-3 rounded-xl bg-sky-50/80 border border-sky-200/80 text-[11px] text-slate-700 flex items-center justify-between">
+            <span class="flex items-center gap-1.5">
+              <i class="fa-solid fa-key text-amber-600"></i> Default: <code class="text-[#0057D9] font-mono font-bold">admin@inframat.com</code> / <code class="text-[#0057D9] font-mono font-bold">admin123</code>
+            </span>
+            <button type="button" onclick="fillAdminDemo()" class="text-[#0057D9] hover:underline font-bold text-[10px]">Auto-Fill</button>
+          </div>
+
+          <!-- Submit Button -->
+          <button 
+            type="submit" 
+            id="btn-admin-submit" 
+            class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#0057D9] via-[#0284C7] to-[#00A8E8] hover:from-[#0044AD] hover:to-[#0284C7] text-white font-bold text-sm tracking-wide shadow-md shadow-blue-600/20 transition duration-200 flex items-center justify-center gap-2 group"
+          >
+            <i class="fa-solid fa-shield-halved group-hover:scale-110 transition"></i>
+            <span id="btn-admin-text">Sign In as Administrator</span>
+          </button>
+        </form>
+
+        <!-- Divider -->
+        <div class="relative my-6 text-center">
+          <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
+          <span class="relative bg-white px-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Switch Portal</span>
+        </div>
+
+        <!-- Links to Other 3 Login Pages -->
+        <div class="grid grid-cols-3 gap-2 text-center text-xs">
+          <a href="/login/manager" class="p-2.5 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-sky-200 transition flex flex-col items-center">
+            <i class="fa-solid fa-industry text-[#0284C7] text-sm mb-1"></i>
+            <span class="font-bold text-slate-800 text-[11px]">Plant Manager</span>
+            <span class="text-[9px] text-slate-500">Stock &amp; Batches</span>
+          </a>
+          <a href="/login/driver" class="p-2.5 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-200 transition flex flex-col items-center">
+            <i class="fa-solid fa-truck-moving text-emerald-600 text-sm mb-1"></i>
+            <span class="font-bold text-slate-800 text-[11px]">Fleet Driver</span>
+            <span class="text-[9px] text-slate-500">Trip Slips</span>
+          </a>
+          <a href="/login/user" class="p-2.5 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-200 transition flex flex-col items-center">
+            <i class="fa-solid fa-user text-[#0057D9] text-sm mb-1"></i>
+            <span class="font-bold text-slate-800 text-[11px]">Customer</span>
+            <span class="text-[9px] text-slate-500">Place Orders</span>
+          </a>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-slate-100 text-center text-[11px] text-slate-500">
+          <span>Forgot Admin credentials? </span>
+          <a href="/forgot" class="text-[#0057D9] hover:underline font-semibold">Verify via Gmail OTP</a>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Database Client SDK -->
+  <script src="/js/db-client.js"></script>
+
+  <script>
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `p-4 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 border pointer-events-auto transition-all duration-300 ${
+        type === 'success' ? 'bg-emerald-50 border-emerald-300 text-emerald-800' :
+        type === 'error' ? 'bg-rose-50 border-rose-300 text-rose-800' :
+        'bg-sky-50 border-sky-300 text-sky-900'
+      }`;
+      toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check text-emerald-600' : type === 'error' ? 'fa-circle-exclamation text-rose-600' : 'fa-circle-info text-[#0057D9]'}"></i> <span>${msg}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }
+
+    function togglePasswordVisibility(fieldId, btn) {
+      const input = document.getElementById(fieldId);
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.innerHTML = '<i class="fa-solid fa-eye-slash text-sm"></i>';
+      } else {
+        input.type = 'password';
+        btn.innerHTML = '<i class="fa-solid fa-eye text-sm"></i>';
+      }
+    }
+
+    function fillAdminDemo() {
+      document.getElementById('admin-identifier').value = 'admin@inframat.com';
+      document.getElementById('admin-password').value = 'admin123';
+      showToast('Admin demo credentials populated.', 'info');
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const identifier = document.getElementById('admin-identifier').value.trim();
+      const password = document.getElementById('admin-password').value;
+
+      if (!identifier || !password) {
+        showToast('Please enter your admin email/mobile and password.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-admin-submit');
+      const btnText = document.getElementById('btn-admin-text');
+      btn.disabled = true;
+      btn.classList.add('opacity-75');
+      btnText.textContent = 'Verifying Administrator Credentials...';
+
+      try {
+        let authResult = null;
+        if (window.InfraMatDB && window.InfraMatDB.auth) {
+          authResult = await window.InfraMatDB.auth.login(identifier, password);
+        } else {
+          const resp = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ identifier, password })
+          });
+          authResult = await resp.json();
+        }
+
+        if (!authResult || !authResult.user) {
+          showToast('Invalid credentials or administrator account not found.', 'error');
+          return;
+        }
+
+        const user = authResult.user;
+
+        // Establish Admin Session
+        localStorage.setItem('adminName', user.full_name || 'Ganesh Bhise (MD)');
+        localStorage.setItem('userName', user.full_name || 'Ganesh Bhise (MD)');
+        localStorage.setItem('userRole', 'Admin');
+        localStorage.setItem('userEmail', user.email);
+        localStorage.setItem('userMobile', user.mobile);
+        localStorage.setItem('currentUser', JSON.stringify({ ...user, role: 'Admin' }));
+        localStorage.setItem('inframat_logged_in', 'true');
+
+        showToast('Administrator authenticated! Launching Admin Console...', 'success');
+
+        setTimeout(() => {
+          window.location.href = '/admin';
+        }, 500);
+
+      } catch (err) {
+        showToast(err.message || 'Administrator login failed.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-75');
+        btnText.textContent = 'Sign In as Administrator';
+      }
+    }
+  </script>
+</body>
+</html>

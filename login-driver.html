@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Driver Fleet Login - GB Construction Logistics</title>
+  <meta name="description" content="Dedicated Logistics Fleet Driver login portal for GB Construction transit mixers, dumper tracking, and digital delivery slips." />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Space Grotesk, Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Space Grotesk"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            driverDark: '#0B1324',
+            gbBlue: '#0057D9',
+            gbCyan: '#00A8E8',
+            driverEmerald: '#059669',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .gb-canvas-bg {
+      background-color: #eef4fc;
+      background-image:
+        radial-gradient(at 10% 10%, rgba(0, 168, 232, 0.15) 0px, transparent 48%),
+        radial-gradient(at 90% 15%, rgba(0, 87, 217, 0.12) 0px, transparent 46%),
+        radial-gradient(at 50% 94%, rgba(16, 185, 129, 0.10) 0px, transparent 52%),
+        linear-gradient(to right, rgba(0, 87, 217, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 87, 217, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      background-attachment: fixed;
+    }
+  </style>
+</head>
+<body class="gb-canvas-bg text-slate-800 min-h-screen flex flex-col font-sans antialiased selection:bg-[#0057D9] selection:text-white">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="h-1 w-full bg-gradient-to-r from-[#0057D9] via-[#00A8E8] to-emerald-500"></div>
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <a href="/" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+          <i class="fa-solid fa-arrow-left"></i> <span>Home</span>
+        </a>
+        <a href="/" class="flex items-center gap-2.5">
+          <div class="p-1 rounded-xl bg-slate-950 ring-1 ring-sky-400/50 shadow-sm">
+            <img src="/assets/gb_construction_logo.jpg" alt="GB Construction Logo" class="w-8 h-8 object-contain rounded-lg" />
+          </div>
+          <div>
+            <span class="text-base font-bold font-display tracking-tight text-slate-900 block leading-tight">GB Construction</span>
+            <span class="text-[10px] font-bold text-[#0057D9] tracking-wider uppercase">Logistics Fleet</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Quick Switch to Other Portals -->
+      <div class="flex items-center gap-2 text-xs">
+        <span class="text-slate-500 hidden sm:inline text-[11px] font-medium">Other Portals:</span>
+        <a href="/login/admin" class="text-slate-700 hover:text-slate-900 hover:border-amber-300 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200 transition text-[11px] font-semibold">
+          <i class="fa-solid fa-shield-halved text-amber-600 mr-1"></i> Admin
+        </a>
+        <a href="/login/manager" class="text-slate-700 hover:text-slate-900 hover:border-sky-300 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200 transition text-[11px] font-semibold">
+          <i class="fa-solid fa-industry text-[#0284C7] mr-1"></i> Manager
+        </a>
+        <a href="/login/user" class="text-slate-700 hover:text-slate-900 hover:border-blue-300 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200 transition text-[11px] font-semibold">
+          <i class="fa-solid fa-user text-[#0057D9] mr-1"></i> Customer
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 flex items-center justify-center p-4 md:p-8">
+    <div class="w-full max-w-md">
+
+      <!-- Driver Login Card -->
+      <div class="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-900/5 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0057D9] via-[#00A8E8] to-emerald-500"></div>
+
+        <!-- Header Badge -->
+        <div class="flex items-center justify-between mb-6 pt-1">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <i class="fa-solid fa-truck-moving"></i>
+            <span>Logistics Driver Portal</span>
+          </div>
+          <span class="text-[11px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full font-semibold flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> Live Fleet
+          </span>
+        </div>
+
+        <div class="mb-6">
+          <h1 class="text-2xl sm:text-3xl font-bold font-display text-slate-900 tracking-tight">Driver Fleet Sign In</h1>
+          <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+            Mobile-ready portal for transit mixer and dumper drivers. View trip destinations, start navigation, and capture signed customer delivery slips.
+          </p>
+        </div>
+
+        <!-- Form -->
+        <form id="driver-login-form" onsubmit="handleDriverLogin(event)" class="space-y-4">
+          
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Driver Mobile or Email</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
+                <i class="fa-solid fa-phone"></i>
+              </span>
+              <input 
+                type="text" 
+                id="drv-identifier" 
+                value="driver@inframat.com" 
+                required 
+                placeholder="driver@inframat.com or 9811223344" 
+                class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-4 py-3.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0057D9] focus:bg-white focus:ring-2 focus:ring-sky-500/20 transition shadow-sm font-medium text-base sm:text-sm"
+              />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Driver PIN / Password</label>
+              <a href="/forgot" class="text-xs text-[#0057D9] hover:text-[#0044AD] font-semibold transition">Forgot PIN?</a>
+            </div>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
+                <i class="fa-solid fa-lock"></i>
+              </span>
+              <input 
+                type="password" 
+                id="drv-password" 
+                value="driver123" 
+                required 
+                placeholder="Enter 4-digit PIN or password" 
+                class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-11 py-3.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0057D9] focus:bg-white focus:ring-2 focus:ring-sky-500/20 transition shadow-sm font-medium text-base sm:text-sm"
+              />
+              <button 
+                type="button" 
+                onclick="togglePasswordVisibility('drv-password', this)" 
+                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 transition"
+              >
+                <i class="fa-solid fa-eye text-sm"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Credentials Quick Assist -->
+          <div class="p-3 rounded-xl bg-sky-50/80 border border-sky-200/80 text-[11px] text-slate-700 flex items-center justify-between">
+            <span class="flex items-center gap-1.5">
+              <i class="fa-solid fa-truck text-emerald-600"></i> Default: <code class="text-[#0057D9] font-mono font-bold">driver@inframat.com</code> / <code class="text-[#0057D9] font-mono font-bold">driver123</code>
+            </span>
+            <button type="button" onclick="fillDriverDemo()" class="text-[#0057D9] hover:underline font-bold text-[10px]">Auto-Fill</button>
+          </div>
+
+          <!-- Submit Button (Large Touch Target for Drivers) -->
+          <button 
+            type="submit" 
+            id="btn-drv-submit" 
+            class="w-full py-4 px-4 rounded-xl bg-gradient-to-r from-[#0057D9] via-[#0284C7] to-emerald-600 hover:from-[#0044AD] hover:to-emerald-700 text-white font-bold text-base tracking-wide shadow-md shadow-blue-600/20 transition duration-200 flex items-center justify-center gap-2 group"
+          >
+            <i class="fa-solid fa-truck-fast group-hover:scale-110 transition text-lg"></i>
+            <span id="btn-drv-text">Sign In &amp; Start Shift</span>
+          </button>
+        </form>
+
+        <!-- Divider -->
+        <div class="relative my-6 text-center">
+          <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
+          <span class="relative bg-white px-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Switch Portal</span>
+        </div>
+
+        <!-- Links to Other 3 Login Pages -->
+        <div class="grid grid-cols-3 gap-2 text-center text-xs">
+          <a href="/login/admin" class="p-2.5 rounded-xl bg-slate-50 hover:bg-amber-50 border border-slate-200 hover:border-amber-200 transition flex flex-col items-center">
+            <i class="fa-solid fa-shield-halved text-amber-600 text-sm mb-1"></i>
+            <span class="font-bold text-slate-800 text-[11px]">Admin</span>
+            <span class="text-[9px] text-slate-500">Executive</span>
+          </a>
+          <a href="/login/manager" class="p-2.5 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-sky-200 transition flex flex-col items-center">
+            <i class="fa-solid fa-industry text-[#0284C7] text-sm mb-1"></i>
+            <span class="font-bold text-slate-800 text-[11px]">Plant Manager</span>
+            <span class="text-[9px] text-slate-500">Operations</span>
+          </a>
+          <a href="/login/user" class="p-2.5 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-200 transition flex flex-col items-center">
+            <i class="fa-solid fa-user text-[#0057D9] text-sm mb-1"></i>
+            <span class="font-bold text-slate-800 text-[11px]">Customer</span>
+            <span class="text-[9px] text-slate-500">Orders</span>
+          </a>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-slate-100 text-center text-[11px] text-slate-500">
+          <span>Forgot PIN? </span>
+          <a href="/forgot" class="text-[#0057D9] hover:underline font-semibold">Verify via Gmail OTP</a>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Database Client SDK -->
+  <script src="/js/db-client.js"></script>
+
+  <script>
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `p-4 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 border pointer-events-auto transition-all duration-300 ${
+        type === 'success' ? 'bg-emerald-50 border-emerald-300 text-emerald-800' :
+        type === 'error' ? 'bg-rose-50 border-rose-300 text-rose-800' :
+        'bg-sky-50 border-sky-300 text-sky-900'
+      }`;
+      toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check text-emerald-600' : type === 'error' ? 'fa-circle-exclamation text-rose-600' : 'fa-circle-info text-[#0057D9]'}"></i> <span>${msg}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }
+
+    function togglePasswordVisibility(fieldId, btn) {
+      const input = document.getElementById(fieldId);
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.innerHTML = '<i class="fa-solid fa-eye-slash text-sm"></i>';
+      } else {
+        input.type = 'password';
+        btn.innerHTML = '<i class="fa-solid fa-eye text-sm"></i>';
+      }
+    }
+
+    function fillDriverDemo() {
+      document.getElementById('drv-identifier').value = 'driver@inframat.com';
+      document.getElementById('drv-password').value = 'driver123';
+      showToast('Fleet driver credentials populated.', 'info');
+    }
+
+    async function handleDriverLogin(e) {
+      e.preventDefault();
+      const identifier = document.getElementById('drv-identifier').value.trim();
+      const password = document.getElementById('drv-password').value;
+
+      if (!identifier || !password) {
+        showToast('Please enter your mobile or driver email.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-drv-submit');
+      const btnText = document.getElementById('btn-drv-text');
+      btn.disabled = true;
+      btn.classList.add('opacity-75');
+      btnText.textContent = 'Verifying Driver & Logging Shift...';
+
+      try {
+        let authResult = null;
+        if (window.InfraMatDB && window.InfraMatDB.auth) {
+          authResult = await window.InfraMatDB.auth.login(identifier, password);
+        } else {
+          const resp = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ identifier, password })
+          });
+          authResult = await resp.json();
+        }
+
+        if (!authResult || !authResult.user) {
+          showToast('Invalid credentials or driver profile not found.', 'error');
+          return;
+        }
+
+        const user = authResult.user;
+
+        // Establish Driver Session
+        localStorage.setItem('adminName', user.full_name || 'Fleet Driver');
+        localStorage.setItem('userName', user.full_name || 'Fleet Driver');
+        localStorage.setItem('userRole', 'Driver');
+        localStorage.setItem('userEmail', user.email);
+        localStorage.setItem('userMobile', user.mobile);
+        localStorage.setItem('currentUser', JSON.stringify({ ...user, role: 'Driver' }));
+        localStorage.setItem('inframat_logged_in', 'true');
+
+        // Immediately emit driver live heartbeat to Manager & Admin
+        try {
+          await fetch('/api/driver/heartbeat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              driver_name: user.full_name || 'Fleet Driver',
+              driver_mobile: user.mobile || '9811223344',
+              vehicle_no: 'MH-12-GB-9901',
+              status: 'Online / On Duty',
+              current_milestone: 'Shift Started'
+            })
+          });
+        } catch (hbErr) {
+          console.warn('Driver heartbeat notice:', hbErr.message);
+        }
+
+        showToast('Driver authenticated! Opening mobile driver cockpit...', 'success');
+
+        setTimeout(() => {
+          window.location.href = '/driver';
+        }, 500);
+
+      } catch (err) {
+        showToast(err.message || 'Driver sign-in failed.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-75');
+        btnText.textContent = 'Sign In & Start Shift';
+      }
+    }
+  </script>
+</body>
+</html>

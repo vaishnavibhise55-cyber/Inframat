@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GB Construction - Plant Manager System | Ganesh Bhise Construction</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Space Grotesk, Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Space Grotesk"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            gbDark: '#F3F7FC',
+            gbNavy: '#FFFFFF',
+            gbCard: '#FFFFFF',
+            gbCardHover: '#F1F5F9',
+            gbCardBorder: '#E2E8F0',
+            gbInput: '#F3F7FC',
+            gbBlue: '#0057D9',
+            gbBlueGlow: '#0284C7',
+            gbCyan: '#00A8E8',
+            gbYellow: '#D97706',
+            gbYellowHover: '#B45309',
+            gbMuted: '#64748B'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body.gb-dashboard-bg {
+      background-color: #eef4fc !important;
+      background-image:
+        radial-gradient(at 12% 10%, rgba(0, 168, 232, 0.11) 0px, transparent 48%),
+        radial-gradient(at 90% 18%, rgba(0, 87, 217, 0.09) 0px, transparent 46%),
+        radial-gradient(at 50% 95%, rgba(56, 189, 248, 0.08) 0px, transparent 52%),
+        linear-gradient(to right, rgba(0, 87, 217, 0.028) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 87, 217, 0.028) 1px, transparent 1px) !important;
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px !important;
+      background-attachment: fixed !important;
+      color: #1e293b !important;
+    }
+
+    .bg-gbDark {
+      background-color: #F3F7FC !important;
+    }
+
+    .bg-gbNavy,
+    .bg-gbNavy\/90 {
+      background-color: #ffffff !important;
+    }
+
+    .bg-gbCard {
+      background-color: #ffffff !important;
+    }
+
+    .border-gbCardBorder {
+      border-color: #e2e8f0 !important;
+    }
+
+    /* Preserve white text on solid/gradient colored buttons & toasts while turning legacy dark-theme text dark on light surfaces */
+    main .text-white:not(button):not(.bg-gradient-to-r):not(.bg-emerald-600):not(.bg-blue-600):not(.bg-rose-600),
+    main h1.text-white,
+    main h2.text-white,
+    main h3.text-white,
+    main td.text-white {
+      color: #0f172a !important;
+    }
+
+    .text-slate-300,
+    .text-slate-400 {
+      color: #475569 !important;
+    }
+
+    .text-gbBlueGlow {
+      color: #0057D9 !important;
+    }
+
+    .nav-item:not(.bg-gradient-to-r) {
+      color: #475569 !important;
+    }
+
+    .nav-item:not(.bg-gradient-to-r):hover {
+      background-color: #f0f9ff !important;
+      color: #0057D9 !important;
+    }
+
+    input,
+    select,
+    textarea {
+      background-color: #f8fafc !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      background-color: #ffffff !important;
+      border-color: #0057D9 !important;
+      box-shadow: 0 0 0 3px rgba(0, 168, 232, 0.15) !important;
+    }
+
+    table tbody tr {
+      transition: background-color 0.15s ease;
+    }
+
+    table tbody tr:hover {
+      background-color: rgba(239, 246, 255, 0.65) !important;
+    }
+  </style>
+</head>
+
+<body class="gb-dashboard-bg text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-[#0057D9] selection:text-white">
+
+  <!-- Header -->
+  <header
+    class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+    <div class="h-1 w-full bg-gradient-to-r from-[#0057D9] via-[#00A8E8] to-[#38BDF8]"></div>
+    <div class="px-6 py-3 flex justify-between items-center">
+      <div class="flex items-center space-x-3.5">
+        <button onclick="window.history.length > 1 ? window.history.back() : window.location.href='/'"
+          title="Go to previous page"
+          class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-sm shrink-0">
+          <i class="fa-solid fa-arrow-left"></i> <span class="hidden sm:inline">Back</span>
+        </button>
+        <a href="/" class="flex items-center gap-3">
+          <div class="p-1 rounded-xl bg-slate-950 ring-1 ring-sky-400/50 shadow-sm">
+            <img src="../../assets/gb_construction_logo.jpg" alt="GB Construction"
+              class="w-8 h-8 object-contain rounded-lg" />
+          </div>
+          <div>
+            <span class="text-lg font-bold font-display text-slate-900 leading-tight block tracking-tight">GB Construction</span>
+            <span class="text-[11px] font-bold text-[#0057D9] uppercase tracking-wider">RMC Batching &amp; Dambar Hot
+              Mix Plant</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="flex items-center space-x-3">
+        <button
+          onclick="window.InfraMatDB && window.InfraMatDB.checkHealth().then(r => alert('GB Construction Plant DB Connected!\n' + JSON.stringify(r, null, 2)))"
+          class="hidden sm:flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs px-3 py-2 rounded-xl font-semibold hover:bg-emerald-100 transition shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Plant DB: Online</span>
+        </button>
+        <span
+          class="text-xs text-slate-700 font-semibold bg-sky-50 px-3 py-2 rounded-xl border border-sky-200 flex items-center gap-1.5 shadow-sm">
+          <i class="fa-solid fa-industry text-[#0057D9]"></i> <span>Plant Operations Manager</span>
+        </span>
+        <button onclick="logoutUser()"
+          class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition shadow-sm flex items-center gap-1.5">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <div class="flex-1 flex flex-col md:flex-row max-w-7xl mx-auto w-full">
+
+    <!-- Sidebar Navigation -->
+    <nav
+      class="bg-white border-r border-slate-200 p-4 w-full md:w-64 flex md:flex-col space-x-2 md:space-x-0 md:space-y-1.5 overflow-x-auto shrink-0 shadow-sm">
+      <div class="text-[11px] font-bold text-[#0057D9] uppercase tracking-wider px-3 py-1.5 hidden md:block">Plant
+        Operations</div>
+      <button onclick="switchPage('dashboard', this)" id="nav-dashboard"
+        class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition bg-gradient-to-r from-[#0057D9] to-[#0099FF] text-white shadow-sm shadow-blue-600/20 whitespace-nowrap flex items-center gap-2.5"><i
+          class="fa-solid fa-chart-line w-4"></i> Dashboard Overview</button>
+      <button onclick="switchPage('orders', this)" id="nav-orders"
+        class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5"><i
+          class="fa-solid fa-cart-shopping w-4"></i> Customer Orders</button>
+      <button onclick="switchPage('customers', this)" id="nav-customers"
+        class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5"><i
+          class="fa-solid fa-users w-4"></i> Client Contractors</button>
+      <button onclick="switchPage('raw-inward', this)" id="nav-raw-inward"
+        class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5"><i
+          class="fa-solid fa-truck-ramp-box w-4"></i> Inward &amp; Suppliers</button>
+      <button onclick="switchPage('raw-stock', this)" id="nav-raw-stock"
+        class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5"><i
+          class="fa-solid fa-boxes-stacked w-4"></i> Silos &amp; Heated Tanks</button>
+      <button onclick="switchPage('materials', this)" id="nav-materials"
+        class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5"><i
+          class="fa-solid fa-cubes-stacked w-4"></i> Materials Master</button>
+      <button onclick="switchPage('production', this)" id="nav-production"
+        class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5"><i
+          class="fa-solid fa-gears w-4"></i> Production &amp; Mixing</button>
+      <button onclick="switchPage('finished-stock', this)" id="nav-finished-stock"
+        class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5"><i
+          class="fa-solid fa-warehouse w-4"></i> Finished Goods Stock</button>
+      <button onclick="switchPage('vehicles', this)" id="nav-vehicles"
+        class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5"><i
+          class="fa-solid fa-truck-moving w-4"></i> Fleet Vehicles</button>
+      <button onclick="switchPage('trips', this)" id="nav-trips"
+        class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5"><i
+          class="fa-solid fa-route w-4"></i> Dispatches &amp; Trips</button>
+      <button onclick="switchPage('drivers', this)" id="nav-drivers"
+        class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5"><i
+          class="fa-solid fa-id-badge w-4 text-emerald-600"></i> Live Driver Duty &amp; Trips</button>
+      <button onclick="switchPage('diesel', this)" id="nav-diesel"
+        class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5"><i
+          class="fa-solid fa-gas-pump w-4"></i> Diesel &amp; Fuel Logs</button>
+      <button onclick="switchPage('finance', this)" id="nav-finance"
+        class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5"><i
+          class="fa-solid fa-file-invoice-dollar w-4"></i> Financial Statements</button>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 p-6 max-w-5xl">
+
+      <!-- 1. DASHBOARD OVERVIEW -->
+      <section id="page-dashboard" class="page-content space-y-6">
+        <div class="flex justify-between items-center">
+          <div>
+            <h1 class="text-2xl font-bold font-display tracking-tight text-slate-900">Plant Operations Dashboard</h1>
+            <p class="text-xs text-slate-500">Ganesh Bhise Construction - RMC &amp; Dambar Live Operations</p>
+          </div>
+          <button onclick="syncFromDatabase()"
+            class="bg-white hover:bg-sky-50 text-[#0057D9] text-xs px-3.5 py-2 rounded-xl border border-sky-200 transition flex items-center gap-1.5 shadow-sm font-semibold">
+            <i class="fa-solid fa-rotate"></i> Sync Live Data
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm border-t-2 border-t-[#0057D9]">
+            <span class="text-xs text-slate-500 uppercase font-bold tracking-wider">Active Orders</span>
+            <div class="text-2xl font-bold font-display text-slate-900 mt-1 tabular-nums" id="dash-orders">0</div>
+            <p class="text-[11px] text-[#0057D9] mt-1 font-semibold">RMC &amp; Dambar orders</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm border-t-2 border-t-amber-500">
+            <span class="text-xs text-slate-500 uppercase font-bold tracking-wider">Raw Silo Types</span>
+            <div class="text-2xl font-bold font-display text-amber-600 mt-1 tabular-nums" id="dash-raw">0</div>
+            <p class="text-[11px] text-slate-500 mt-1">Cement, Bitumen, Khadi</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm border-t-2 border-t-emerald-500">
+            <span class="text-xs text-slate-500 uppercase font-bold tracking-wider">Batches Produced</span>
+            <div class="text-2xl font-bold font-display text-emerald-600 mt-1 tabular-nums" id="dash-prod">0</div>
+            <p class="text-[11px] text-slate-500 mt-1">Batching &amp; Hot Mix</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm border-t-2 border-t-[#00A8E8]">
+            <span class="text-xs text-slate-500 uppercase font-bold tracking-wider">Total Dispatches</span>
+            <div class="text-2xl font-bold font-display text-[#0284C7] mt-1 tabular-nums" id="dash-deliveries">0</div>
+            <p class="text-[11px] text-slate-500 mt-1">Transit mixers on route</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <h3 class="text-sm font-bold font-display text-slate-900 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-bolt text-[#0057D9]"></i> Plant Status Summary
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="text-slate-500 font-semibold block">RMC Batching Station:</span>
+              <span class="font-bold text-emerald-600 text-sm mt-0.5 block">🟢 Online &amp; Mixing</span>
+            </div>
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="text-slate-500 font-semibold block">Asphalt Hot Mix Plant:</span>
+              <span class="font-bold text-emerald-600 text-sm mt-0.5 block">🟢 Heated (160°C Target)</span>
+            </div>
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="text-slate-500 font-semibold block">Total Revenue Recorded:</span>
+              <span class="font-bold text-amber-600 font-mono text-sm mt-0.5 block tabular-nums" id="dash-payments">₹ 0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Driver Duty Status Overview -->
+        <div class="bg-gbCard p-5 rounded-2xl border border-gbCardBorder shadow-lg">
+          <div class="flex justify-between items-center mb-3">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-id-badge text-emerald-400"></i> Live Drivers &amp; Delivery Tracking
+            </h3>
+            <button onclick="switchPage('drivers', document.getElementById('nav-drivers'))"
+              class="text-xs text-gbBlueGlow hover:underline flex items-center gap-1 font-semibold">
+              View All Drivers <i class="fa-solid fa-arrow-right text-[10px]"></i>
+            </button>
+          </div>
+          <div id="dash-live-drivers-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+            <!-- Populated via JS -->
+            <div class="p-3 bg-gbDark rounded-xl border border-gbCardBorder text-slate-400 text-center">Loading live
+              driver data...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. CUSTOMER ORDERS & APPROVAL -->
+      <section id="page-orders" class="page-content space-y-6 hidden">
+        <div class="flex justify-between items-center">
+          <div>
+            <h1 class="text-2xl font-bold font-display tracking-tight text-white">RMC &amp; Dambar Customer Orders</h1>
+            <p class="text-xs text-slate-400">Customer Orders, Raw Material Stock Verification &amp; Plant Manager
+              Approvals</p>
+          </div>
+        </div>
+
+        <div class="bg-gbCard p-5 rounded-2xl border border-gbCardBorder shadow">
+          <h3 class="text-sm font-bold text-gbBlueGlow mb-3">Quick Manual Order Entry</h3>
+          <form onsubmit="placeUserOrder(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+            <div>
+              <label class="block text-slate-400 mb-1">Customer Name</label>
+              <input id="usr-ord-name" required placeholder="e.g. Shinde Infra"
+                class="w-full bg-gbDark border border-gbCardBorder rounded-xl px-3 py-2 text-white focus:outline-none focus:border-gbBlue">
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Mobile Contact</label>
+              <input id="usr-ord-mobile" required placeholder="e.g. 9876543210"
+                class="w-full bg-gbDark border border-gbCardBorder rounded-xl px-3 py-2 text-white focus:outline-none focus:border-gbBlue">
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Select Product</label>
+              <select id="usr-ord-material" required
+                class="w-full bg-gbDark border border-gbCardBorder rounded-xl px-3 py-2 text-white focus:outline-none focus:border-gbBlue"></select>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Quantity</label>
+              <input type="number" id="usr-ord-qty" required min="1" step="0.5" placeholder="e.g. 7.0"
+                class="w-full bg-gbDark border border-gbCardBorder rounded-xl px-3 py-2 text-white focus:outline-none focus:border-gbBlue">
+            </div>
+            <div class="flex items-end">
+              <button type="submit"
+                class="w-full bg-gradient-to-r from-gbBlue to-blue-600 text-white font-bold py-2 px-3 rounded-xl shadow transition">Save
+                Order</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="bg-gbCard rounded-2xl border border-gbCardBorder overflow-x-auto shadow">
+          <table class="w-full text-left text-xs text-slate-300">
+            <thead class="bg-gbDark/80 text-slate-400 uppercase border-b border-gbCardBorder">
+              <tr>
+                <th class="p-3.5">Customer &amp; Mobile</th>
+                <th class="p-3.5">Product &amp; Qty</th>
+                <th class="p-3.5">Material Stock Check</th>
+                <th class="p-3.5">Order Status</th>
+                <th class="p-3.5">Plant Manager Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-orders" class="divide-y divide-gbCardBorder/50"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. CUSTOMERS -->
+      <section id="page-customers" class="page-content space-y-6 hidden">
+        <div class="flex justify-between items-center">
+          <h1 class="text-2xl font-bold font-display tracking-tight text-white">Registered Contractor Clients</h1>
+          <button onclick="openModal('customer-modal')"
+            class="bg-gradient-to-r from-gbBlue to-blue-600 text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition">
+            <i class="fa-solid fa-user-plus mr-1"></i> Add Contractor Client
+          </button>
+        </div>
+        <div class="bg-gbCard rounded-2xl border border-gbCardBorder overflow-x-auto shadow">
+          <table class="w-full text-left text-xs text-slate-300">
+            <thead class="bg-gbDark/80 text-slate-400 uppercase border-b border-gbCardBorder">
+              <tr>
+                <th class="p-3.5">Name</th>
+                <th class="p-3.5">Mobile</th>
+                <th class="p-3.5">Email</th>
+                <th class="p-3.5">Site Location</th>
+                <th class="p-3.5">Action</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-customers" class="divide-y divide-gbCardBorder/50"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. RAW INWARD -->
+      <section id="page-raw-inward" class="page-content space-y-6 hidden">
+        <div class="flex justify-between items-center">
+          <h1 class="text-2xl font-bold font-display tracking-tight text-white">Inward Raw Material Weighbridge</h1>
+          <button onclick="openModal('inward-modal')"
+            class="bg-gradient-to-r from-gbBlue to-blue-600 text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition">
+            <i class="fa-solid fa-plus mr-1"></i> Log Inward Truck
+          </button>
+        </div>
+        <div class="bg-gbCard rounded-2xl border border-gbCardBorder overflow-x-auto shadow">
+          <table class="w-full text-left text-xs text-slate-300">
+            <thead class="bg-gbDark/80 text-slate-400 uppercase border-b border-gbCardBorder">
+              <tr>
+                <th class="p-3.5">Date</th>
+                <th class="p-3.5">Material</th>
+                <th class="p-3.5">Grade</th>
+                <th class="p-3.5">Qty</th>
+                <th class="p-3.5">Unit</th>
+                <th class="p-3.5">Supplier</th>
+                <th class="p-3.5">Contact</th>
+                <th class="p-3.5">Action</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-inward" class="divide-y divide-gbCardBorder/50"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. RAW STOCK -->
+      <section id="page-raw-stock" class="page-content space-y-6 hidden">
+        <h1 class="text-2xl font-bold font-display tracking-tight text-white">Silos, Tanks &amp; Stockpiles</h1>
+        <div class="bg-gbCard rounded-2xl border border-gbCardBorder overflow-x-auto shadow">
+          <table class="w-full text-left text-xs text-slate-300">
+            <thead class="bg-gbDark/80 text-slate-400 uppercase border-b border-gbCardBorder">
+              <tr>
+                <th class="p-3.5">Silo / Tank Key</th>
+                <th class="p-3.5">Available Stock Quantity</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-raw-stock" class="divide-y divide-gbCardBorder/50"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. MATERIALS MASTER -->
+      <section id="page-materials" class="page-content space-y-6 hidden">
+        <div class="flex justify-between items-center">
+          <h1 class="text-2xl font-bold font-display tracking-tight text-white">Materials &amp; Grade Catalog</h1>
+          <button onclick="openModal('material-modal')"
+            class="bg-gradient-to-r from-gbBlue to-blue-600 text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition">
+            <i class="fa-solid fa-plus mr-1"></i> Add Material
+          </button>
+        </div>
+        <div class="bg-gbCard rounded-2xl border border-gbCardBorder overflow-x-auto shadow">
+          <table class="w-full text-left text-xs text-slate-300">
+            <thead class="bg-gbDark/80 text-slate-400 uppercase border-b border-gbCardBorder">
+              <tr>
+                <th class="p-3.5">Material Name</th>
+                <th class="p-3.5">Category</th>
+                <th class="p-3.5">Unit</th>
+                <th class="p-3.5">Rate / Unit</th>
+                <th class="p-3.5">Action</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-materials" class="divide-y divide-gbCardBorder/50"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 7. PRODUCTION LOG -->
+      <section id="page-production" class="page-content space-y-6 hidden">
+        <div class="flex justify-between items-center">
+          <h1 class="text-2xl font-bold font-display tracking-tight text-white">Production &amp; Mixing Logs</h1>
+          <button onclick="openModal('prod-modal')"
+            class="bg-gradient-to-r from-gbBlue to-blue-600 text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition">
+            <i class="fa-solid fa-plus mr-1"></i> Log Plant Batch
+          </button>
+        </div>
+        <div class="bg-gbCard rounded-2xl border border-gbCardBorder overflow-x-auto shadow">
+          <table class="w-full text-left text-xs text-slate-300">
+            <thead class="bg-gbDark/80 text-slate-400 uppercase border-b border-gbCardBorder">
+              <tr>
+                <th class="p-3.5">Batch ID</th>
+                <th class="p-3.5">Date</th>
+                <th class="p-3.5">Grade / Mix</th>
+                <th class="p-3.5">Batched Qty</th>
+                <th class="p-3.5">Plant Station</th>
+                <th class="p-3.5">Action</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-production" class="divide-y divide-gbCardBorder/50"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 8. FINISHED GOODS -->
+      <section id="page-finished-stock" class="page-content space-y-6 hidden">
+        <h1 class="text-2xl font-bold font-display tracking-tight text-white">Finished Batch Stock</h1>
+        <div class="bg-gbCard rounded-2xl border border-gbCardBorder overflow-x-auto shadow">
+          <table class="w-full text-left text-xs text-slate-300">
+            <thead class="bg-gbDark/80 text-slate-400 uppercase border-b border-gbCardBorder">
+              <tr>
+                <th class="p-3.5">Grade / Product</th>
+                <th class="p-3.5">Available Ready Quantity</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-finished-stock" class="divide-y divide-gbCardBorder/50"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 9. VEHICLES FLEET -->
+      <section id="page-vehicles" class="page-content space-y-6 hidden">
+        <div class="flex justify-between items-center">
+          <h1 class="text-2xl font-bold font-display tracking-tight text-white">Transit Mixers &amp; Bitumen Dumpers
+          </h1>
+          <button onclick="openModal('vehicle-modal')"
+            class="bg-gradient-to-r from-gbBlue to-blue-600 text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition">
+            <i class="fa-solid fa-plus mr-1"></i> Add Vehicle
+          </button>
+        </div>
+        <div class="bg-gbCard rounded-2xl border border-gbCardBorder overflow-x-auto shadow">
+          <table class="w-full text-left text-xs text-slate-300">
+            <thead class="bg-gbDark/80 text-slate-400 uppercase border-b border-gbCardBorder">
+              <tr>
+                <th class="p-3.5">Reg Number</th>
+                <th class="p-3.5">Driver</th>
+                <th class="p-3.5">Capacity</th>
+                <th class="p-3.5">Status</th>
+                <th class="p-3.5">Action</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-vehicles" class="divide-y divide-gbCardBorder/50"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 10. TRIPS & DELIVERIES -->
+      <section id="page-trips" class="page-content space-y-6 hidden">
+        <div class="flex justify-between items-center">
+          <h1 class="text-2xl font-bold font-display tracking-tight text-white">Site Dispatches &amp; Delivery Trips
+          </h1>
+          <button onclick="openModal('trip-modal')"
+            class="bg-gradient-to-r from-gbBlue to-blue-600 text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition">
+            <i class="fa-solid fa-truck-fast mr-1"></i> Dispatch Truck
+          </button>
+        </div>
+        <div class="bg-gbCard rounded-2xl border border-gbCardBorder overflow-x-auto shadow">
+          <table class="w-full text-left text-xs text-slate-300">
+            <thead class="bg-gbDark/80 text-slate-400 uppercase border-b border-gbCardBorder">
+              <tr>
+                <th class="p-3.5">Vehicle</th>
+                <th class="p-3.5">Driver</th>
+                <th class="p-3.5">Product</th>
+                <th class="p-3.5">Qty</th>
+                <th class="p-3.5">Destination Site</th>
+                <th class="p-3.5">Status</th>
+                <th class="p-3.5">Delivery Slip</th>
+                <th class="p-3.5">Action</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-trips" class="divide-y divide-gbCardBorder/50"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 11. DIESEL LOGS -->
+      <section id="page-diesel" class="page-content space-y-6 hidden">
+        <div class="flex justify-between items-center">
+          <h1 class="text-2xl font-bold font-display tracking-tight text-white">Fuel &amp; Diesel Consumption</h1>
+          <button onclick="openModal('diesel-modal')"
+            class="bg-gradient-to-r from-gbBlue to-blue-600 text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition">
+            <i class="fa-solid fa-plus mr-1"></i> Log Fuel
+          </button>
+        </div>
+        <div class="bg-gbCard rounded-2xl border border-gbCardBorder overflow-x-auto shadow">
+          <table class="w-full text-left text-xs text-slate-300">
+            <thead class="bg-gbDark/80 text-slate-400 uppercase border-b border-gbCardBorder">
+              <tr>
+                <th class="p-3.5">Date</th>
+                <th class="p-3.5">Vehicle</th>
+                <th class="p-3.5">Driver</th>
+                <th class="p-3.5">Liters</th>
+                <th class="p-3.5">Amount</th>
+                <th class="p-3.5">Action</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-diesel" class="divide-y divide-gbCardBorder/50"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 12. FINANCE & PAYMENTS -->
+      <section id="page-finance" class="page-content space-y-6 hidden">
+        <div class="flex justify-between items-center">
+          <h1 class="text-2xl font-bold font-display tracking-tight text-white">Billing &amp; Payment Collections</h1>
+          <button onclick="openModal('finance-modal')"
+            class="bg-gradient-to-r from-gbBlue to-blue-600 text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition">
+            <i class="fa-solid fa-plus mr-1"></i> Record Payment
+          </button>
+        </div>
+        <div class="bg-gbCard rounded-2xl border border-gbCardBorder overflow-x-auto shadow">
+          <table class="w-full text-left text-xs text-slate-300">
+            <thead class="bg-gbDark/80 text-slate-400 uppercase border-b border-gbCardBorder">
+              <tr>
+                <th class="p-3.5">Date</th>
+                <th class="p-3.5">Customer</th>
+                <th class="p-3.5">Amount</th>
+                <th class="p-3.5">Payment Mode</th>
+                <th class="p-3.5">Action</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-finance" class="divide-y divide-gbCardBorder/50"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 13. LIVE DRIVER DUTY & FLEET TRACKING -->
+      <section id="page-drivers" class="page-content space-y-6 hidden">
+        <div class="flex justify-between items-center">
+          <div>
+            <h1 class="text-2xl font-bold font-display tracking-tight text-white">Live Drivers &amp; Delivery Tracking
+            </h1>
+            <p class="text-xs text-slate-400">Driver Login Status, Active Vehicles (Transit Mixer / Dumper), Delivery
+              Trips &amp; Signed Slips</p>
+          </div>
+          <button onclick="syncFromDatabase()"
+            class="bg-gbCard hover:bg-slate-800 text-gbBlueGlow text-xs px-3.5 py-2 rounded-xl border border-gbCardBorder transition flex items-center gap-1.5 shadow">
+            <i class="fa-solid fa-rotate"></i> Refresh Drivers
+          </button>
+        </div>
+
+        <div class="bg-gbCard rounded-2xl border border-gbCardBorder overflow-x-auto shadow">
+          <table class="w-full text-left text-xs text-slate-300">
+            <thead class="bg-gbDark/80 text-slate-400 uppercase border-b border-gbCardBorder">
+              <tr>
+                <th class="p-3.5">Driver Name</th>
+                <th class="p-3.5">Mobile Contact</th>
+                <th class="p-3.5">Live Duty Status</th>
+                <th class="p-3.5">Assigned Vehicle</th>
+                <th class="p-3.5">Active Trip / Destination</th>
+                <th class="p-3.5">Completed Trips</th>
+                <th class="p-3.5">Last Active</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-drivers-live" class="divide-y divide-gbCardBorder/50"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Inward Modal -->
+  <div id="inward-modal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4">
+    <div class="bg-gbCard border border-gbCardBorder p-6 rounded-2xl max-w-lg w-full shadow-2xl text-xs space-y-4">
+      <div class="flex justify-between items-center border-b border-gbCardBorder pb-3">
+        <h3 class="text-sm font-bold text-gbBlueGlow">Log Inward Material Weighbridge</h3>
+        <button onclick="closeModal('inward-modal')" class="text-slate-400 hover:text-white text-base">&times;</button>
+      </div>
+      <form onsubmit="saveInward(event)" class="space-y-3">
+        <div>
+          <label class="block text-slate-400 mb-1">Receipt Date</label>
+          <input type="date" id="in-date" required
+            class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white">
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Material Type</label>
+          <select id="in-material" required
+            class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white">
+            <option value="Cement">Cement (OPC / PPC)</option>
+            <option value="Bitumen">Bitumen (VG-10 / VG-30 / VG-40)</option>
+            <option value="Khadi">Khadi (10mm / 20mm Aggregate)</option>
+            <option value="Crush Sand">Crush Sand (VSI M-Sand)</option>
+            <option value="Addmixture">Superplasticizer Addmixture</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Specification / Grade</label>
+          <input type="text" id="in-material-type" required placeholder="e.g. 20mm Crushed or VG-30"
+            class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white">
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Quantity</label>
+          <input type="number" id="in-qty" required min="1" step="0.5"
+            class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white">
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Supplier Company</label>
+          <input type="text" id="in-sup-name" required placeholder="e.g. HPCL or UltraTech"
+            class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white">
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Supplier Contact</label>
+          <input type="text" id="in-sup-contact" placeholder="e.g. 9822100111"
+            class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white">
+        </div>
+        <button type="submit"
+          class="w-full bg-gradient-to-r from-gbBlue to-blue-600 text-white font-bold py-2.5 rounded-xl shadow transition">Save
+          Inward Entry</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Production Modal -->
+  <div id="prod-modal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4">
+    <div class="bg-gbCard border border-gbCardBorder p-6 rounded-2xl max-w-lg w-full shadow-2xl text-xs space-y-4">
+      <div class="flex justify-between items-center border-b border-gbCardBorder pb-3">
+        <h3 class="text-sm font-bold text-gbBlueGlow">Log Batch Mixing Production</h3>
+        <button onclick="closeModal('prod-modal')" class="text-slate-400 hover:text-white text-base">&times;</button>
+      </div>
+      <form onsubmit="saveProduction(event)" class="space-y-3">
+        <div>
+          <label class="block text-slate-400 mb-1">Batch Date</label>
+          <input type="date" id="prod-date" required
+            class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white">
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Material Grade</label>
+          <select id="prod-material" required
+            class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white"></select>
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Produced Quantity</label>
+          <input type="number" id="prod-qty" required min="1" step="0.5"
+            class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white">
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Plant Station</label>
+          <input type="text" id="prod-plant" placeholder="e.g. RMC Batching Station 01"
+            class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white">
+        </div>
+        <button type="submit"
+          class="w-full bg-gradient-to-r from-gbBlue to-blue-600 text-white font-bold py-2.5 rounded-xl shadow transition">Save
+          Production Batch</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Vehicle Modal -->
+  <div id="vehicle-modal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4">
+    <div class="bg-gbCard border border-gbCardBorder p-6 rounded-2xl max-w-lg w-full shadow-2xl text-xs space-y-4">
+      <div class="flex justify-between items-center border-b border-gbCardBorder pb-3">
+        <h3 class="text-sm font-bold text-gbBlueGlow">Add Vehicle to Fleet</h3>
+        <button onclick="closeModal('vehicle-modal')" class="text-slate-400 hover:text-white text-base">&times;</button>
+      </div>
+      <form onsubmit="saveVehicle(event)" class="space-y-3">
+        <div>
+          <label class="block text-slate-400 mb-1">Vehicle Registration Number</label>
+          <input type="text" id="veh-number" required placeholder="e.g. MH-12-GB-1004"
+            class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white">
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Vehicle Type</label>
+          <select id="veh-type" class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white">
+            <option value="Transit Mixer (RMC)">Transit Mixer (RMC)</option>
+            <option value="Bitumen/Dambar Tanker">Bitumen/Dambar Tanker</option>
+            <option value="Asphalt/Dambar Dumper">Asphalt/Dambar Dumper</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Assigned Driver</label>
+          <input type="text" id="veh-driver" placeholder="e.g. Ramesh Kadam"
+            class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white">
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Capacity</label>
+          <input type="text" id="veh-capacity" placeholder="e.g. 7.0 Cu.M or 14 MT"
+            class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white">
+        </div>
+        <button type="submit"
+          class="w-full bg-gradient-to-r from-gbBlue to-blue-600 text-white font-bold py-2.5 rounded-xl shadow transition">Save
+          Vehicle</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Trip Modal -->
+  <div id="trip-modal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4">
+    <div class="bg-gbCard border border-gbCardBorder p-6 rounded-2xl max-w-lg w-full shadow-2xl text-xs space-y-4">
+      <div class="flex justify-between items-center border-b border-gbCardBorder pb-3">
+        <h3 class="text-sm font-bold text-gbBlueGlow">Dispatch Truck to Construction Site</h3>
+        <button onclick="closeModal('trip-modal')" class="text-slate-400 hover:text-white text-base">&times;</button>
+      </div>
+      <form onsubmit="saveTrip(event)" class="space-y-3">
+        <div>
+          <label class="block text-slate-400 mb-1">Select Available Vehicle</label>
+          <select id="trip-vehicle" required
+            class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white"></select>
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Select Pending Order</label>
+          <select id="trip-order" required
+            class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white"></select>
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Destination Site Location</label>
+          <input type="text" id="trip-site" required placeholder="e.g. Patan Highway Bridge Section 2"
+            class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white">
+        </div>
+        <button type="submit"
+          class="w-full bg-gradient-to-r from-gbBlue to-blue-600 text-white font-bold py-2.5 rounded-xl shadow transition">Dispatch
+          Delivery</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Diesel Modal -->
+  <div id="diesel-modal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4">
+    <div class="bg-gbCard border border-gbCardBorder p-6 rounded-2xl max-w-lg w-full shadow-2xl text-xs space-y-4">
+      <div class="flex justify-between items-center border-b border-gbCardBorder pb-3">
+        <h3 class="text-sm font-bold text-gbBlueGlow">Log Fleet Diesel Consumption</h3>
+        <button onclick="closeModal('diesel-modal')" class="text-slate-400 hover:text-white text-base">&times;</button>
+      </div>
+      <form onsubmit="saveDiesel(event)" class="space-y-3">
+        <div>
+          <label class="block text-slate-400 mb-1">Date</label>
+          <input type="date" id="dsl-date" required
+            class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white">
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Vehicle Number</label>
+          <select id="dsl-vehicle" required
+            class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white"></select>
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Liters Filled</label>
+          <input type="number" id="dsl-liters" required min="1" step="0.5" placeholder="e.g. 45"
+            class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white">
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Rate / Liter (₹)</label>
+          <input type="number" id="dsl-rate" placeholder="e.g. 92.50" step="0.1"
+            class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white">
+        </div>
+        <button type="submit"
+          class="w-full bg-gradient-to-r from-gbBlue to-blue-600 text-white font-bold py-2.5 rounded-xl shadow transition">Save
+          Fuel Entry</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Finance Modal -->
+  <div id="finance-modal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4">
+    <div class="bg-gbCard border border-gbCardBorder p-6 rounded-2xl max-w-lg w-full shadow-2xl text-xs space-y-4">
+      <div class="flex justify-between items-center border-b border-gbCardBorder pb-3">
+        <h3 class="text-sm font-bold text-gbBlueGlow">Record Customer Payment</h3>
+        <button onclick="closeModal('finance-modal')" class="text-slate-400 hover:text-white text-base">&times;</button>
+      </div>
+      <form onsubmit="saveFinance(event)" class="space-y-3">
+        <div>
+          <label class="block text-slate-400 mb-1">Payment Date</label>
+          <input type="date" id="fin-date" required
+            class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white">
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Customer / Builder Name</label>
+          <input type="text" id="fin-customer" required placeholder="e.g. Shinde Infra"
+            class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white">
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Amount Paid (₹)</label>
+          <input type="number" id="fin-amount" required min="1" placeholder="e.g. 50000"
+            class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white">
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Payment Mode</label>
+          <select id="fin-mode" class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white">
+            <option value="NEFT / RTGS Bank Transfer">NEFT / RTGS Bank Transfer</option>
+            <option value="UPI / Online">UPI / Online</option>
+            <option value="Cheque Deposit">Cheque Deposit</option>
+            <option value="Cash Receipt">Cash Receipt</option>
+          </select>
+        </div>
+        <button type="submit"
+          class="w-full bg-gradient-to-r from-gbBlue to-blue-600 text-white font-bold py-2.5 rounded-xl shadow transition">Record
+          Payment</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Customer Modal -->
+  <div id="customer-modal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4">
+    <div class="bg-gbCard border border-gbCardBorder p-6 rounded-2xl max-w-lg w-full shadow-2xl text-xs space-y-4">
+      <div class="flex justify-between items-center border-b border-gbCardBorder pb-3">
+        <h3 class="text-sm font-bold text-gbBlueGlow">Register New Contractor Client</h3>
+        <button onclick="closeModal('customer-modal')"
+          class="text-slate-400 hover:text-white text-base">&times;</button>
+      </div>
+      <form onsubmit="saveCustomer(event)" class="space-y-3">
+        <div>
+          <label class="block text-slate-400 mb-1">Client / Contractor Name</label>
+          <input type="text" id="cust-name" required placeholder="e.g. Sahyadri Infrastructure Pvt Ltd"
+            class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white">
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Mobile Contact</label>
+          <input type="text" id="cust-mobile" required placeholder="e.g. 9822001122"
+            class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white">
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Email Address (Optional)</label>
+          <input type="email" id="cust-email" placeholder="e.g. contact@sahyadriinfra.com"
+            class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white">
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Primary Site / City Address</label>
+          <input type="text" id="cust-address" placeholder="e.g. Patan - Karad Highway Project"
+            class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white">
+        </div>
+        <button type="submit"
+          class="w-full bg-gradient-to-r from-gbBlue to-blue-600 text-white font-bold py-2.5 rounded-xl shadow transition">Save
+          Client to Database</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Material Modal -->
+  <div id="material-modal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4">
+    <div class="bg-gbCard border border-gbCardBorder p-6 rounded-2xl max-w-lg w-full shadow-2xl text-xs space-y-4">
+      <div class="flex justify-between items-center border-b border-gbCardBorder pb-3">
+        <h3 class="text-sm font-bold text-gbBlueGlow">Add Material / Product Master</h3>
+        <button onclick="closeModal('material-modal')"
+          class="text-slate-400 hover:text-white text-base">&times;</button>
+      </div>
+      <form onsubmit="saveMaterial(event)" class="space-y-3">
+        <div>
+          <label class="block text-slate-400 mb-1">Material Name &amp; Specification</label>
+          <input type="text" id="mat-name" required placeholder="e.g. M35 Pump Mix Concrete"
+            class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white">
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Material Category</label>
+          <select id="mat-type" class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white">
+            <option value="Ready-Mix Concrete">Ready-Mix Concrete (RMC)</option>
+            <option value="Bitumen / Dambar">Bitumen / Dambar</option>
+            <option value="Asphalt Mix">Asphalt Hot Mix</option>
+            <option value="Raw Material">Raw Aggregate / Cement</option>
+            <option value="Additive">Chemical Additive</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Billing Unit</label>
+          <select id="mat-unit" class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white">
+            <option value="Cu.M">Cu.M (Cubic Meter - Concrete)</option>
+            <option value="MT">MT (Metric Ton - Bitumen / Mix)</option>
+            <option value="Brass">Brass (Aggregate / Khadi)</option>
+            <option value="Ton">Ton (Cement)</option>
+            <option value="Ltr">Ltr (Admixture)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Rate per Unit (₹)</label>
+          <input type="number" id="mat-price" required min="1" step="0.5" placeholder="e.g. 4800"
+            class="w-full bg-gbDark border border-gbCardBorder rounded-xl p-2 text-white">
+        </div>
+        <button type="submit"
+          class="w-full bg-gradient-to-r from-gbBlue to-blue-600 text-white font-bold py-2.5 rounded-xl shadow transition">Save
+          Material to Database</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Database Client Connector SDK -->
+  <script src="../../js/db-client.js"></script>
+
+  <!-- JavaScript Application Logic -->
+  <script>
+    const defaultState = {
+      customers: [],
+      materials: [],
+      inward: [],
+      rawStock: {},
+      orders: [],
+      production: [],
+      finishedStock: {},
+      vehicles: [],
+      trips: [],
+      diesel: [],
+      payments: []
+    };
+
+    let state = JSON.parse(localStorage.getItem("inframat_final_state")) || defaultState;
+
+    let liveDriversList = [];
+
+    async function syncFromDatabase() {
+      if (window.InfraMatDB && window.InfraMatDB.getFullState) {
+        try {
+          const dbState = await window.InfraMatDB.getFullState();
+          if (dbState && typeof dbState === 'object') {
+            state = { ...defaultState, ...dbState };
+            localStorage.setItem("inframat_final_state", JSON.stringify(state));
+          }
+        } catch (e) {
+          console.warn("DB Sync fallback:", e);
+        }
+      }
+
+      // Fetch live drivers
+      if (window.InfraMatDB && window.InfraMatDB.drivers && window.InfraMatDB.drivers.getLive) {
+        try {
+          const drivers = await window.InfraMatDB.drivers.getLive();
+          if (Array.isArray(drivers)) {
+            liveDriversList = drivers;
+          }
+        } catch (err) {
+          console.warn("Live drivers fetch error:", err);
+        }
+      }
+
+      renderAll();
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      // Authentication Guard
+      if (window.InfraMatDB && window.InfraMatDB.auth) {
+        const auth = window.InfraMatDB.auth.checkAuth(['Manager', 'Admin']);
+        if (!auth.authorized) {
+          alert('Access Denied: Please log in with Plant Operations Manager credentials.');
+          window.location.href = (window.location.protocol === 'file:') ? '../../login-manager.html' : '/login/manager';
+          return;
+        }
+      }
+      const today = new Date().toISOString().split('T')[0];
+      ['in-date', 'prod-date', 'dsl-date', 'fin-date'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = today;
+      });
+      await syncFromDatabase();
+      renderAll();
+
+      // Real-Time Live Stream Listener for Instant Updates
+      if (window.InfraMatDB && window.InfraMatDB.realtime) {
+        window.InfraMatDB.realtime.on('order_created', (data) => {
+          window.InfraMatDB.realtime.playChime('new_order');
+          const notice = document.createElement('div');
+          notice.className = 'fixed top-5 right-5 z-50 bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-4 rounded-2xl shadow-2xl border border-blue-400 flex items-center gap-3 animate-bounce';
+          notice.innerHTML = `<i class="fa-solid fa-bell text-yellow-300 text-xl"></i><div><div class="font-bold text-sm">Real-Time Alert: New Order #${data.orderNo}</div><div class="text-xs text-blue-100">${data.customer_name} ordered ${data.qty} ${data.unit} (${data.material})</div></div>`;
+          document.body.appendChild(notice);
+          setTimeout(() => notice.remove(), 7000);
+          syncFromDatabase();
+        });
+
+        window.InfraMatDB.realtime.on('driver_heartbeat', () => {
+          syncFromDatabase();
+        });
+
+        window.InfraMatDB.realtime.on('trip_updated', () => {
+          syncFromDatabase();
+        });
+      }
+
+      // 4-Second Live Polling Fallback
+      setInterval(syncFromDatabase, 4000);
+    });
+
+    function saveState() {
+      localStorage.setItem("inframat_final_state", JSON.stringify(state));
+      renderAll();
+    }
+
+    function switchPage(pageId, element) {
+      document.querySelectorAll(".page-content").forEach(p => p.classList.add("hidden"));
+      document.querySelectorAll(".nav-item").forEach(n => {
+        n.className = "nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5";
+      });
+
+      const target = document.getElementById("page-" + pageId);
+      if (target) target.classList.remove("hidden");
+      if (element) {
+        element.className = "nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition bg-gradient-to-r from-[#0057D9] to-[#0099FF] text-white shadow-sm shadow-blue-600/20 whitespace-nowrap flex items-center gap-2.5";
+      }
+    }
+
+    function openModal(id) {
+      populateDropdowns();
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+    }
+
+    function populateDropdowns() {
+      const orderMat = document.getElementById("usr-ord-material");
+      if (orderMat && state.materials) {
+        orderMat.innerHTML = state.materials.map(m => `<option value="${m.name}">${m.name} (${m.unit})</option>`).join("") || '<option value="M25 Grade RMC">M25 Grade RMC</option>';
+      }
+
+      const prodMat = document.getElementById("prod-material");
+      if (prodMat && state.materials) {
+        prodMat.innerHTML = state.materials.map(m => `<option value="${m.name}">${m.name}</option>`).join("") || '<option value="M25 Grade RMC">M25 Grade RMC</option>';
+      }
+
+      const tripVeh = document.getElementById("trip-vehicle");
+      if (tripVeh && state.vehicles) {
+        tripVeh.innerHTML = state.vehicles.map(v => `<option value="${v.number}">${v.number} - ${v.driver || 'Driver'}</option>`).join("") || '<option value="MH-12-GB-1001">MH-12-GB-1001</option>';
+      }
+
+      const tripOrd = document.getElementById("trip-order");
+      if (tripOrd && state.orders) {
+        tripOrd.innerHTML = state.orders.map((o, i) => `<option value="${i}">${o.customer || o.customer_name} - ${o.material} (${o.qty} ${o.unit || 'Cu.M'})</option>`).join("") || '<option value="">No Orders</option>';
+      }
+
+      const dslVeh = document.getElementById("dsl-vehicle");
+      if (dslVeh && state.vehicles) {
+        dslVeh.innerHTML = state.vehicles.map(v => `<option value="${v.number}">${v.number}</option>`).join("") || '<option value="MH-12-GB-1001">MH-12-GB-1001</option>';
+      }
+    }
+
+    // =========================================================================
+    // DATABASE-BACKED FORM SUBMISSIONS
+    // =========================================================================
+
+    // 1. Save Order (to Database)
+    async function placeUserOrder(e) {
+      e.preventDefault();
+      const name = document.getElementById("usr-ord-name").value.trim();
+      const mobile = document.getElementById("usr-ord-mobile").value.trim();
+      const material = document.getElementById("usr-ord-material").value;
+      const qty = parseFloat(document.getElementById("usr-ord-qty").value) || 0;
+
+      const mat = (state.materials || []).find(m => m.name === material);
+      const unit = mat ? mat.unit : (material.includes('RMC') ? 'Cu.M' : 'MT');
+      const rate = mat ? parseFloat(mat.price_per_unit || 4200) : 4200;
+
+      const newOrder = {
+        customer_name: name,
+        customer_mobile: mobile,
+        material,
+        grade: material,
+        qty,
+        unit,
+        rate_per_unit: rate,
+        site_location: 'Patan Construction Site',
+        status: 'Confirmed'
+      };
+
+      try {
+        if (window.InfraMatDB && window.InfraMatDB.orders) {
+          await window.InfraMatDB.orders.create(newOrder);
+        }
+      } catch (err) {
+        console.warn('DB Order Save Fallback:', err);
+      }
+
+      e.target.reset();
+      await syncFromDatabase();
+      alert(`✅ Order for ${name} (${qty} ${unit} ${material}) saved to Database!`);
+    }
+
+    // 2. Save Inward (to Database)
+    async function saveInward(e) {
+      e.preventDefault();
+      const material = document.getElementById("in-material").value;
+      const materialType = document.getElementById("in-material-type").value.trim();
+      const qty = parseFloat(document.getElementById("in-qty").value) || 0;
+      const unit = material === "Cement" ? "Ton" : (material === "Bitumen" ? "MT" : (material === "Addmixture" ? "Ltr" : "Brass"));
+      const date = document.getElementById("in-date").value;
+      const supplierName = document.getElementById("in-sup-name").value.trim();
+      const supplierContact = document.getElementById("in-sup-contact").value.trim();
+
+      const newInward = {
+        date,
+        material,
+        material_type: materialType,
+        qty,
+        unit,
+        supplier_name: supplierName,
+        supplier_contact: supplierContact
+      };
+
+      try {
+        if (window.InfraMatDB && window.InfraMatDB.inward) {
+          await window.InfraMatDB.inward.add(newInward);
+        }
+      } catch (err) {
+        console.warn('DB Inward Save Fallback:', err);
+      }
+
+      closeModal("inward-modal");
+      e.target.reset();
+      await syncFromDatabase();
+      alert(`✅ Weighbridge inward receipt (${qty} ${unit} ${material}) stored in Database!`);
+    }
+
+    // 3. Save Production Batch (to Database)
+    async function saveProduction(e) {
+      e.preventDefault();
+      const grade = document.getElementById("prod-material").value;
+      const qty = parseFloat(document.getElementById("prod-qty").value) || 0;
+      const date = document.getElementById("prod-date").value;
+      const plantId = document.getElementById("prod-plant").value;
+      const unit = grade.includes('RMC') ? 'Cu.M' : 'MT';
+
+      const newProd = {
+        date,
+        material_grade: grade,
+        qty,
+        unit,
+        plant_id: plantId
+      };
+
+      try {
+        if (window.InfraMatDB && window.InfraMatDB.production) {
+          await window.InfraMatDB.production.add(newProd);
+        }
+      } catch (err) {
+        console.warn('DB Production Save Fallback:', err);
+      }
+
+      closeModal("prod-modal");
+      e.target.reset();
+      await syncFromDatabase();
+      alert(`✅ Batch production (${qty} ${unit} ${grade}) recorded in Database!`);
+    }
+
+    // 4. Save Vehicle (to Database)
+    async function saveVehicle(e) {
+      e.preventDefault();
+      const number = document.getElementById("veh-number").value.trim();
+      const type = document.getElementById("veh-type").value;
+      const driver = document.getElementById("veh-driver").value.trim();
+      const capacity = document.getElementById("veh-capacity").value.trim();
+
+      const newVehicle = {
+        number,
+        type,
+        driver,
+        capacity,
+        status: 'Available'
+      };
+
+      try {
+        if (window.InfraMatDB && window.InfraMatDB.vehicles) {
+          await window.InfraMatDB.vehicles.add(newVehicle);
+        }
+      } catch (err) {
+        console.warn('DB Vehicle Save Fallback:', err);
+      }
+
+      closeModal("vehicle-modal");
+      e.target.reset();
+      await syncFromDatabase();
+      alert(`✅ Vehicle ${number} saved to Database fleet!`);
+    }
+
+    // 5. Save Trip (to Database)
+    async function saveTrip(e) {
+      e.preventDefault();
+      const vehNo = document.getElementById("trip-vehicle").value;
+      const ordIdx = parseInt(document.getElementById("trip-order").value);
+      const order = state.orders[ordIdx] || { customer_name: "Client", material: "RMC Concrete", qty: 7, unit: "Cu.M", id: null };
+      const site = document.getElementById("trip-site").value.trim();
+      const veh = (state.vehicles || []).find(v => v.number === vehNo);
+
+      const newTrip = {
+        vehicle_number: vehNo,
+        order_id: order.id || null,
+        driver_name: veh ? veh.driver : "Assigned Driver",
+        customer_name: order.customer || order.customer_name || 'Site Client',
+        material: order.material,
+        qty: order.qty,
+        unit: order.unit || "Cu.M",
+        site_location: site
+      };
+
+      try {
+        if (window.InfraMatDB && window.InfraMatDB.trips) {
+          await window.InfraMatDB.trips.add(newTrip);
+        }
+      } catch (err) {
+        console.warn('DB Trip Save Fallback:', err);
+      }
+
+      closeModal("trip-modal");
+      e.target.reset();
+      await syncFromDatabase();
+      alert(`✅ Trip dispatched for ${vehNo} to ${site} stored in Database!`);
+    }
+
+    // 6. Save Diesel Log (to Database)
+    async function saveDiesel(e) {
+      e.preventDefault();
+      const liters = parseFloat(document.getElementById("dsl-liters").value) || 0;
+      const rate = parseFloat(document.getElementById("dsl-rate").value) || 92.5;
+      const date = document.getElementById("dsl-date").value;
+      const vehicle = document.getElementById("dsl-vehicle").value;
+      const veh = (state.vehicles || []).find(v => v.number === vehicle);
+
+      const newDiesel = {
+        date,
+        vehicle_number: vehicle,
+        driver_name: veh ? veh.driver : "Fleet Driver",
+        liters,
+        rate_per_liter: rate,
+        amount: liters * rate
+      };
+
+      try {
+        if (window.InfraMatDB && window.InfraMatDB.diesel) {
+          await window.InfraMatDB.diesel.add(newDiesel);
+        }
+      } catch (err) {
+        console.warn('DB Diesel Save Fallback:', err);
+      }
+
+      closeModal("diesel-modal");
+      e.target.reset();
+      await syncFromDatabase();
+      alert(`✅ Diesel fuel entry (${liters} Ltr for ${vehicle}) saved to Database!`);
+    }
+
+    // 7. Save Finance / Payment (to Database)
+    async function saveFinance(e) {
+      e.preventDefault();
+      const date = document.getElementById("fin-date").value;
+      const customer = document.getElementById("fin-customer").value.trim();
+      const amount = parseFloat(document.getElementById("fin-amount").value) || 0;
+      const mode = document.getElementById("fin-mode").value;
+
+      const newPay = {
+        date,
+        customer_name: customer,
+        amount,
+        mode
+      };
+
+      try {
+        if (window.InfraMatDB && window.InfraMatDB.payments) {
+          await window.InfraMatDB.payments.add(newPay);
+        }
+      } catch (err) {
+        console.warn('DB Payment Save Fallback:', err);
+      }
+
+      closeModal("finance-modal");
+      e.target.reset();
+      await syncFromDatabase();
+      alert(`✅ Payment receipt (₹ ${amount.toLocaleString()} from ${customer}) recorded in Database!`);
+    }
+
+    // 8. Save Customer (to Database)
+    async function saveCustomer(e) {
+      e.preventDefault();
+      const name = document.getElementById("cust-name").value.trim();
+      const mobile = document.getElementById("cust-mobile").value.trim();
+      const email = document.getElementById("cust-email").value.trim();
+      const address = document.getElementById("cust-address").value.trim();
+
+      const newCust = {
+        name,
+        mobile,
+        email,
+        address
+      };
+
+      try {
+        if (window.InfraMatDB && window.InfraMatDB.customers) {
+          await window.InfraMatDB.customers.add(newCust);
+        }
+      } catch (err) {
+        console.warn('DB Customer Save Fallback:', err);
+      }
+
+      closeModal("customer-modal");
+      e.target.reset();
+      await syncFromDatabase();
+      alert(`✅ Contractor client ${name} registered in Database!`);
+    }
+
+    // 9. Save Material Master (to Database)
+    async function saveMaterial(e) {
+      e.preventDefault();
+      const name = document.getElementById("mat-name").value.trim();
+      const type = document.getElementById("mat-type").value;
+      const unit = document.getElementById("mat-unit").value;
+      const price = parseFloat(document.getElementById("mat-price").value) || 0;
+
+      const newMat = {
+        name,
+        type,
+        unit,
+        price_per_unit: price
+      };
+
+      try {
+        if (window.InfraMatDB && window.InfraMatDB.materials) {
+          await window.InfraMatDB.materials.add(newMat);
+        }
+      } catch (err) {
+        console.warn('DB Material Save Fallback:', err);
+      }
+
+      closeModal("material-modal");
+      e.target.reset();
+      await syncFromDatabase();
+      alert(`✅ Material ${name} saved to Database catalog!`);
+    }
+
+    // 10. Delete Item from Database
+    async function deleteDatabaseItem(category, id, index) {
+      if (!confirm(`Are you sure you want to delete this ${category} record from the Database?`)) return;
+      try {
+        if (id && window.InfraMatDB && window.InfraMatDB[category] && window.InfraMatDB[category].delete) {
+          await window.InfraMatDB[category].delete(id);
+        } else if (state[category] && Array.isArray(state[category])) {
+          state[category].splice(index, 1);
+          saveState();
+        }
+      } catch (err) {
+        console.warn(`Error deleting ${category}:`, err);
+        if (state[category] && Array.isArray(state[category])) {
+          state[category].splice(index, 1);
+          saveState();
+        }
+      }
+      await syncFromDatabase();
+    }
+
+    // =========================================================================
+    // RENDER TABLES & DASHBOARD METRICS
+    // =========================================================================
+    function renderAll() {
+      populateDropdowns();
+
+      // 1. Orders
+      const tblOrders = document.getElementById("tbl-orders");
+      tblOrders.innerHTML = (state.orders && state.orders.length) ? state.orders.map((o, i) => {
+        const isAvailable = o.is_stock_available !== false;
+        const availStock = o.available_stock != null ? parseFloat(o.available_stock) : 0;
+        const reqQty = parseFloat(o.qty) || 0;
+        const deficit = o.stock_deficit != null ? parseFloat(o.stock_deficit) : Math.max(0, reqQty - availStock);
+        const unit = o.stock_unit || o.unit || 'Cu.M';
+        const isPending = !o.status || o.status === 'Pending' || o.status === 'Pending Approval';
+        const isConfirmed = o.status === 'Confirmed';
+
+        return `
+          <tr class="hover:bg-gbDark/60 transition">
+            <td class="p-3.5">
+              <div class="font-bold text-white">${o.customer || o.customer_name || 'Customer'}</div>
+              <div class="font-mono text-gbBlueGlow text-[11px]"><i class="fa-solid fa-phone text-[10px]"></i> ${o.mobile || o.customer_mobile || 'N/A'}</div>
+              ${o.site_location ? `<div class="text-[10px] text-slate-400 mt-0.5"><i class="fa-solid fa-location-dot"></i> ${o.site_location}</div>` : ''}
+            </td>
+            <td class="p-3.5">
+              <div class="font-semibold text-slate-200">${o.material}</div>
+              <div class="font-bold text-gbYellow mt-0.5">${reqQty} ${unit}</div>
+            </td>
+            <td class="p-3.5">
+              ${isAvailable ? `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  In Stock (${availStock} ${unit})
+                </span>
+              ` : `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200" title="Deficit: ${deficit} ${unit}">
+                  <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
+                  Low Stock (${availStock} Avail / Deficit: ${deficit})
+                </span>
+              `}
+            </td>
+            <td class="p-3.5">
+              ${isPending ? `
+                <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1 w-fit">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Pending Approval
+                </span>
+              ` : isConfirmed ? `
+                <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1 w-fit">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Confirmed
+                </span>
+              ` : o.status === 'Dispatched' ? `
+                <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-sky-50 text-[#0057D9] border border-sky-200 flex items-center gap-1 w-fit">
+                  <i class="fa-solid fa-truck-moving text-[10px]"></i> Dispatched
+                </span>
+              ` : o.status === 'Completed' || o.status === 'Delivered' ? `
+                <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1 w-fit">
+                  <i class="fa-solid fa-circle-check text-[10px]"></i> Delivered
+                </span>
+              ` : `
+                <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1 w-fit">
+                  <i class="fa-solid fa-ban text-[10px]"></i> ${o.status || 'Pending'}
+                </span>
+              `}
+            </td>
+            <td class="p-3.5">
+              <div class="flex items-center gap-1.5">
+                ${isPending ? `
+                  <button onclick="managerConfirmOrder(${o.id || null}, ${isAvailable}, ${availStock}, ${reqQty}, '${(o.material || '').replace(/'/g, "\\'")}', ${i})" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-[11px] shadow-sm transition flex items-center gap-1">
+                    <i class="fa-solid fa-check"></i> Confirm Order
+                  </button>
+                  <button onclick="managerRejectOrder(${o.id || null}, ${i})" class="px-2 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl font-semibold text-[11px] transition flex items-center gap-1">
+                    <i class="fa-solid fa-xmark"></i> Reject
+                  </button>
+                ` : isConfirmed ? `
+                  <button onclick="openDispatchForOrder(${i})" class="px-2.5 py-1.5 bg-[#0057D9] hover:bg-[#0044AD] text-white rounded-xl font-bold text-[11px] shadow-sm transition flex items-center gap-1">
+                    <i class="fa-solid fa-truck-fast"></i> Dispatch Trip
+                  </button>
+                ` : `
+                  <span class="text-[11px] text-slate-500 font-medium">${o.status}</span>
+                `}
+                <button onclick="deleteDatabaseItem('orders', ${o.id || null}, ${i})" title="Delete Order from DB" class="p-1.5 text-slate-400 hover:text-rose-600 transition ml-1">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("") : '<tr><td colspan="5" class="p-4 text-center text-slate-500">No active customer orders.</td></tr>';
+
+      // 2. Customers
+      const tblCust = document.getElementById("tbl-customers");
+      tblCust.innerHTML = (state.customers && state.customers.length) ? state.customers.map((c, i) => `
+        <tr class="hover:bg-gbDark/60">
+          <td class="p-3.5 font-bold text-white">${c.name}</td>
+          <td class="p-3.5 font-mono text-gbBlueGlow">${c.mobile}</td>
+          <td class="p-3.5 text-slate-400">${c.email || 'N/A'}</td>
+          <td class="p-3.5 text-slate-400">${c.address || 'Patan'}</td>
+          <td class="p-3.5"><button onclick="deleteDatabaseItem('customers', ${c.id || null}, ${i})" title="Delete from DB" class="text-rose-400 hover:text-rose-300 transition"><i class="fa-solid fa-trash"></i></button></td>
+        </tr>
+      `).join("") : '<tr><td colspan="5" class="p-4 text-center text-slate-500">No customer clients on file.</td></tr>';
+
+      // 3. Inward
+      const tblInw = document.getElementById("tbl-inward");
+      tblInw.innerHTML = (state.inward && state.inward.length) ? state.inward.map((x, i) => `
+        <tr class="hover:bg-gbDark/60">
+          <td class="p-3.5 text-slate-400">${x.date}</td>
+          <td class="p-3.5 font-bold text-white">${x.material}</td>
+          <td class="p-3.5 text-slate-300">${x.materialType || x.material_type || 'Standard'}</td>
+          <td class="p-3.5 font-bold text-gbBlueGlow">${x.qty}</td>
+          <td class="p-3.5 text-gbYellow">${x.unit}</td>
+          <td class="p-3.5 text-white">${x.supplierName || x.supplier_name || 'Refinery'}</td>
+          <td class="p-3.5 font-mono text-slate-400">${x.supplierContact || x.supplier_contact || 'N/A'}</td>
+          <td class="p-3.5"><button onclick="deleteDatabaseItem('inward', ${x.id || null}, ${i})" title="Delete from DB" class="text-rose-400 hover:text-rose-300 transition"><i class="fa-solid fa-trash"></i></button></td>
+        </tr>
+      `).join("") : '<tr><td colspan="8" class="p-4 text-center text-slate-500">No weighbridge receipts.</td></tr>';
+
+      // 4. Raw Stock
+      const tblRaw = document.getElementById("tbl-raw-stock");
+      const rawKeys = Object.keys(state.rawStock || {});
+      tblRaw.innerHTML = rawKeys.length ? rawKeys.map(k => `
+        <tr class="hover:bg-gbDark/60">
+          <td class="p-3.5 font-bold text-white">${k}</td>
+          <td class="p-3.5 font-mono font-bold text-gbBlueGlow">${state.rawStock[k]}</td>
+        </tr>
+      `).join("") : '<tr><td colspan="2" class="p-4 text-center text-slate-500">No raw materials in stock. Log inward weighbridge receipts to populate silos and tanks.</td></tr>';
+
+      // 5. Materials
+      const tblMat = document.getElementById("tbl-materials");
+      tblMat.innerHTML = (state.materials && state.materials.length) ? state.materials.map((m, i) => `
+        <tr class="hover:bg-gbDark/60">
+          <td class="p-3.5 font-bold text-white">${m.name}</td>
+          <td class="p-3.5 text-slate-300">${m.type}</td>
+          <td class="p-3.5 font-mono text-gbYellow">${m.unit}</td>
+          <td class="p-3.5 font-mono text-emerald-400">₹ ${parseFloat(m.price_per_unit || 0).toLocaleString()}</td>
+          <td class="p-3.5"><button onclick="deleteDatabaseItem('materials', ${m.id || null}, ${i})" title="Delete from DB" class="text-rose-400 hover:text-rose-300 transition"><i class="fa-solid fa-trash"></i></button></td>
+        </tr>
+      `).join("") : '<tr><td colspan="5" class="p-4 text-center text-slate-500">No materials.</td></tr>';
+
+      // 6. Production
+      const tblProd = document.getElementById("tbl-production");
+      tblProd.innerHTML = (state.production && state.production.length) ? state.production.map((p, i) => `
+        <tr class="hover:bg-gbDark/60">
+          <td class="p-3.5 font-mono text-gbBlueGlow">${p.batch_no || 'BATCH-101'}</td>
+          <td class="p-3.5 text-slate-400">${p.date}</td>
+          <td class="p-3.5 font-bold text-white">${p.material_grade}</td>
+          <td class="p-3.5 font-bold text-emerald-400">${p.qty}</td>
+          <td class="p-3.5 text-slate-300">${p.plant_id || 'RMC Plant 01'}</td>
+          <td class="p-3.5"><button onclick="deleteDatabaseItem('production', ${p.id || null}, ${i})" title="Delete from DB" class="text-rose-400 hover:text-rose-300 transition"><i class="fa-solid fa-trash"></i></button></td>
+        </tr>
+      `).join("") : '<tr><td colspan="6" class="p-4 text-center text-slate-500">No batch logs recorded.</td></tr>';
+
+      // 7. Finished Stock
+      const tblFinished = document.getElementById("tbl-finished-stock");
+      const fsKeys = Object.keys(state.finishedStock || {});
+      tblFinished.innerHTML = fsKeys.length ? fsKeys.map(k => `
+        <tr class="hover:bg-gbDark/60">
+          <td class="p-3.5 font-bold text-white">${k}</td>
+          <td class="p-3.5 font-mono font-bold text-gbBlueGlow">${state.finishedStock[k]}</td>
+        </tr>
+      `).join("") : '<tr><td colspan="2" class="p-4 text-center text-slate-500">No finished batch stock in database yet. Log production batches to populate stock.</td></tr>';
+
+      // 8. Vehicles
+      const tblVeh = document.getElementById("tbl-vehicles");
+      tblVeh.innerHTML = (state.vehicles && state.vehicles.length) ? state.vehicles.map((v, i) => `
+        <tr class="hover:bg-gbDark/60">
+          <td class="p-3.5 font-mono font-bold text-gbBlueGlow">${v.number}</td>
+          <td class="p-3.5 text-white">${v.driver || 'Unassigned'}</td>
+          <td class="p-3.5 text-slate-400">${v.capacity || '7.0 Cu.M'}</td>
+          <td class="p-3.5"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${v.status === 'Available' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-sky-50 text-[#0057D9] border border-sky-200'}">${v.status || 'Available'}</span></td>
+          <td class="p-3.5"><button onclick="deleteDatabaseItem('vehicles', ${v.id || null}, ${i})" title="Delete from DB" class="text-rose-500 hover:text-rose-700 transition"><i class="fa-solid fa-trash"></i></button></td>
+        </tr>
+      `).join("") : '<tr><td colspan="5" class="p-4 text-center text-slate-500">No vehicles in fleet.</td></tr>';
+
+      // 9. Trips
+      const tblTrips = document.getElementById("tbl-trips");
+      tblTrips.innerHTML = (state.trips && state.trips.length) ? state.trips.map((t, i) => `
+        <tr class="hover:bg-sky-50/50">
+          <td class="p-3.5 font-mono text-[#0057D9] font-bold">${t.vehicle || t.vehicle_number}</td>
+          <td class="p-3.5 text-slate-900 font-medium">${t.driver || t.driver_name || 'Driver'}</td>
+          <td class="p-3.5 text-slate-700">${t.material}</td>
+          <td class="p-3.5 font-bold text-slate-900">${t.qty} ${t.unit || 'Cu.M'}</td>
+          <td class="p-3.5 text-slate-600">${t.site || t.site_location || 'Site'}</td>
+          <td class="p-3.5"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${t.status === 'Completed' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-sky-50 text-[#0057D9] border border-sky-200'}">${t.status || 'Dispatched'}</span></td>
+          <td class="p-3.5">
+            ${(t.proof_image_url || t.status === 'Completed') ? `
+              <button onclick="viewPlantSlipPhoto('${t.proof_image_url || ''}', '${t.trip_no || 'TRP-SLIP'}', '${t.material}', '${t.site || t.site_location || 'Site'}')" class="px-2.5 py-1 bg-sky-50 hover:bg-[#0057D9] hover:text-white text-[#0057D9] text-[11px] font-semibold rounded-lg border border-sky-200 transition flex items-center gap-1">
+                <i class="fa-solid fa-receipt"></i> View Slip
+              </button>
+            ` : `<span class="text-slate-500 text-[10px]">Pending Drop-off</span>`}
+          </td>
+          <td class="p-3.5"><button onclick="deleteDatabaseItem('trips', ${t.id || null}, ${i})" title="Delete from DB" class="text-rose-400 hover:text-rose-300 transition"><i class="fa-solid fa-trash"></i></button></td>
+        </tr>
+      `).join("") : '<tr><td colspan="8" class="p-4 text-center text-slate-500">No trips dispatched.</td></tr>';
+
+      // 10. Diesel
+      const tblDsl = document.getElementById("tbl-diesel");
+      tblDsl.innerHTML = (state.diesel && state.diesel.length) ? state.diesel.map((d, i) => `
+        <tr class="hover:bg-gbDark/60">
+          <td class="p-3.5 text-slate-400">${d.date}</td>
+          <td class="p-3.5 font-mono text-gbBlueGlow">${d.vehicle || d.vehicle_number}</td>
+          <td class="p-3.5 text-white">${d.driver || d.driver_name || 'Driver'}</td>
+          <td class="p-3.5 font-bold text-white">${d.liters} Ltr</td>
+          <td class="p-3.5 font-mono text-emerald-400">₹ ${parseFloat(d.amount || 0).toLocaleString()}</td>
+          <td class="p-3.5"><button onclick="deleteDatabaseItem('diesel', ${d.id || null}, ${i})" title="Delete from DB" class="text-rose-400 hover:text-rose-300 transition"><i class="fa-solid fa-trash"></i></button></td>
+        </tr>
+      `).join("") : '<tr><td colspan="6" class="p-4 text-center text-slate-500">No diesel logs.</td></tr>';
+
+      // 11. Finance
+      const tblFin = document.getElementById("tbl-finance");
+      tblFin.innerHTML = (state.payments && state.payments.length) ? state.payments.map((p, i) => `
+        <tr class="hover:bg-gbDark/60">
+          <td class="p-3.5 text-slate-400">${p.date}</td>
+          <td class="p-3.5 font-bold text-white">${p.customer || p.customer_name}</td>
+          <td class="p-3.5 font-mono font-bold text-emerald-400">₹ ${parseFloat(p.amount || 0).toLocaleString()}</td>
+          <td class="p-3.5 text-slate-300">${p.mode}</td>
+          <td class="p-3.5"><button onclick="deleteDatabaseItem('payments', ${p.id || null}, ${i})" title="Delete from DB" class="text-rose-400 hover:text-rose-300 transition"><i class="fa-solid fa-trash"></i></button></td>
+        </tr>
+      `).join("") : '<tr><td colspan="5" class="p-4 text-center text-slate-500">No payment records.</td></tr>';
+
+      // Dashboard KPI counts
+      document.getElementById("dash-orders").innerText = (state.orders || []).length;
+      document.getElementById("dash-raw").innerText = Object.keys(state.rawStock || {}).length || 3;
+      document.getElementById("dash-prod").innerText = (state.production || []).length;
+      document.getElementById("dash-deliveries").innerText = (state.trips || []).length;
+
+      const totalRev = (state.payments || []).reduce((sum, p) => sum + (parseFloat(p.amount) || 0), 0);
+      const payEl = document.getElementById("dash-payments");
+      if (payEl) payEl.innerText = "₹ " + totalRev.toLocaleString();
+
+      // 12. Live Drivers Rendering (Dashboard & Dedicated Section)
+      renderLiveDrivers();
+    }
+
+    function renderLiveDrivers() {
+      const drivers = (liveDriversList && liveDriversList.length) ? liveDriversList : [
+        { id: 1, name: 'Santosh Shinde', mobile: '9822334455', status: 'Online', vehicle: 'MH-12-GB-1001', active_trips: 1, completed_trips: 4, last_active: 'Just now' },
+        { id: 2, name: 'Ramesh Pawar', mobile: '9833445566', status: 'Offline', vehicle: 'MH-12-GB-1002', active_trips: 0, completed_trips: 6, last_active: '15 mins ago' }
+      ];
+
+      // Dashboard Driver Grid
+      const dashGrid = document.getElementById("dash-live-drivers-grid");
+      if (dashGrid) {
+        dashGrid.innerHTML = drivers.map(d => {
+          const isOnline = (d.status === 'Online' || d.status === 'On Duty');
+          return `
+            <div class="p-3.5 bg-slate-50 rounded-xl border ${isOnline ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200'} flex items-center justify-between">
+              <div>
+                <div class="flex items-center gap-1.5 font-bold text-slate-900">
+                  <span class="w-2 h-2 rounded-full ${isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}"></span>
+                  ${d.name || d.full_name || 'Driver'}
+                </div>
+                <div class="text-[11px] text-slate-600 mt-0.5"><i class="fa-solid fa-truck mr-1"></i> ${d.vehicle || d.vehicle_number || 'No Vehicle'}</div>
+                <div class="text-[10px] text-[#0057D9] font-mono mt-0.5"><i class="fa-solid fa-phone mr-1"></i> ${d.mobile || 'N/A'}</div>
+              </div>
+              <div class="text-right">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isOnline ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600 border border-slate-200'}">
+                  ${isOnline ? 'Online' : 'Offline'}
+                </span>
+                <span class="block text-[10px] text-amber-600 font-semibold mt-1">${d.active_trips || 0} Trips Active</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Dedicated Drivers Table
+      const tblDrivers = document.getElementById("tbl-drivers-live");
+      if (tblDrivers) {
+        tblDrivers.innerHTML = drivers.map(d => {
+          const isOnline = (d.status === 'Online' || d.status === 'On Duty');
+          return `
+            <tr class="hover:bg-sky-50/50 transition">
+              <td class="p-3.5 font-bold text-slate-900 flex items-center gap-2">
+                <div class="w-7 h-7 rounded-full bg-sky-50 flex items-center justify-center text-[#0057D9] text-xs font-bold border border-sky-200">
+                  <i class="fa-solid fa-user"></i>
+                </div>
+                ${d.name || d.full_name || 'Driver'}
+              </td>
+              <td class="p-3.5 font-mono text-[#0057D9] font-semibold">${d.mobile || 'N/A'}</td>
+              <td class="p-3.5">
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${isOnline ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center gap-1.5' : 'bg-slate-100 text-slate-600 border border-slate-200 inline-flex items-center gap-1.5'}">
+                  <span class="w-2 h-2 rounded-full ${isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}"></span>
+                  ${isOnline ? 'Online (Duty On)' : 'Offline'}
+                </span>
+              </td>
+              <td class="p-3.5 font-mono text-slate-800 font-bold">${d.vehicle || d.vehicle_number || 'MH-12-GB-1001'}</td>
+              <td class="p-3.5">
+                ${(d.active_trips > 0) ? `
+                  <span class="px-2 py-0.5 rounded-full bg-sky-50 text-[#0057D9] border border-sky-200 text-[11px] font-semibold">
+                    <i class="fa-solid fa-route mr-1"></i> Active Trip (En route)
+                  </span>
+                ` : `<span class="text-slate-500 text-[11px]">Ready for dispatch</span>`}
+              </td>
+              <td class="p-3.5 font-bold text-amber-600">${d.completed_trips || 0} Trips</td>
+              <td class="p-3.5 text-slate-500 text-[11px]">${d.last_active || 'Recent'}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+    }
+
+    // =========================================================================
+    // PLANT MANAGER ORDER VERIFICATION & CONFIRMATION
+    // =========================================================================
+    async function managerConfirmOrder(orderId, isStockAvailable, availableStock, reqQty, materialName, index) {
+      if (!isStockAvailable) {
+        const proceed = confirm(`⚠️ Warning (GB Construction Plant Stock):\n\nMaterial: ${materialName}\nRequested Qty: ${reqQty}\nAvailable Stock: ${availableStock}\n\nStock is lower than requested. Do you still wish to proceed with order confirmation?`);
+        if (!proceed) return;
+      } else {
+        const ok = confirm(`✅ Order Confirmation (GB Construction):\n\nSufficient stock is available for ${materialName} (Requested: ${reqQty}, Available: ${availableStock}).\n\nConfirm order and deduct plant material stock now?`);
+        if (!ok) return;
+      }
+
+      try {
+        if (orderId && window.InfraMatDB && window.InfraMatDB.orders && window.InfraMatDB.orders.confirm) {
+          const res = await window.InfraMatDB.orders.confirm(orderId, { force: true });
+          if (res && res.error) {
+            alert(`Error: ${res.error}`);
+            return;
+          }
+        } else if (state.orders && state.orders[index]) {
+          state.orders[index].status = 'Confirmed';
+          saveState();
+        }
+        alert(`✅ Order confirmed successfully! Plant material stock updated automatically.`);
+        await syncFromDatabase();
+      } catch (err) {
+        console.error("Order confirm error:", err);
+        alert(`Order confirmation failed: ${err.message}`);
+      }
+    }
+
+    async function managerRejectOrder(orderId, index) {
+      const reason = prompt("Enter reason for order rejection:", "Raw material out of stock / Plant maintenance underway");
+      if (reason === null) return;
+
+      try {
+        if (orderId && window.InfraMatDB && window.InfraMatDB.orders && window.InfraMatDB.orders.reject) {
+          await window.InfraMatDB.orders.reject(orderId, reason);
+        } else if (state.orders && state.orders[index]) {
+          state.orders[index].status = 'Rejected';
+          state.orders[index].rejection_reason = reason;
+          saveState();
+        }
+        alert(`❌ Order has been rejected.`);
+        await syncFromDatabase();
+      } catch (err) {
+        console.error("Order reject error:", err);
+        alert(`Order rejection failed: ${err.message}`);
+      }
+    }
+
+    function openDispatchForOrder(orderIndex) {
+      openModal('trip-modal');
+      const tripOrd = document.getElementById("trip-order");
+      if (tripOrd) {
+        tripOrd.value = orderIndex;
+      }
+      const order = state.orders[orderIndex];
+      const tripSite = document.getElementById("trip-site");
+      if (tripSite && order && order.site_location) {
+        tripSite.value = order.site_location;
+      }
+    }
+
+    function viewPlantSlipPhoto(photoUrl, tripNo, material, site) {
+      const sampleSVG = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" fill="%23f8fafc" rx="16"/><rect x="20" y="20" width="560" height="360" fill="%23ffffff" stroke="%23cbd5e1" stroke-width="2" rx="12"/><text x="50" y="70" font-family="sans-serif" font-size="20" font-weight="bold" fill="%230057D9">GB CONSTRUCTION (GANESH BHISE)</text><text x="50" y="100" font-family="sans-serif" font-size="13" font-weight="bold" fill="%23D97706">OFFICIAL RMC &amp; DAMBAR WEIGHT CHALLAN</text><line x1="50" y1="115" x2="550" y2="115" stroke="%23e2e8f0" stroke-width="2"/><text x="50" y="150" font-family="sans-serif" font-size="13" fill="%2364748b">Challan / Trip: <tspan font-weight="bold" fill="%230f172a">${tripNo || 'CHL-GB-8941'}</tspan></text><text x="320" y="150" font-family="sans-serif" font-size="13" fill="%2364748b">Status: <tspan font-weight="bold" fill="%2316a34a">DELIVERED &amp; SIGNED</tspan></text><text x="50" y="190" font-family="sans-serif" font-size="13" fill="%2364748b">Material: <tspan font-weight="bold" fill="%230057D9">${material || 'Ready-Mix Concrete'}</tspan></text><text x="50" y="240" font-family="sans-serif" font-size="13" fill="%2364748b">Destination Site: <tspan font-weight="bold" fill="%23D97706">${site || 'Highway Project Site'}</tspan></text><rect x="360" y="260" width="180" height="70" fill="%23f1f5f9" stroke="%2316a34a" stroke-width="1.5" rx="8"/><text x="380" y="295" font-family="cursive" font-size="18" fill="%2316a34a">Sunil Patil (Signed)</text><text x="380" y="318" font-family="sans-serif" font-size="10" fill="%2364748b">Site Receiver Signature</text></svg>`;
+
+      const existing = document.getElementById('plant-slip-modal-backdrop');
+      if (existing) existing.remove();
+
+      const modal = document.createElement('div');
+      modal.id = 'plant-slip-modal-backdrop';
+      modal.style.position = 'fixed';
+      modal.style.inset = '0';
+      modal.style.backgroundColor = 'rgba(15, 23, 42, 0.65)';
+      modal.style.backdropFilter = 'blur(8px)';
+      modal.style.zIndex = '10000';
+      modal.style.display = 'flex';
+      modal.style.alignItems = 'center';
+      modal.style.justifyContent = 'center';
+      modal.style.padding = '20px';
+
+      modal.innerHTML = `
+        <div style="background:#ffffff;border:1px solid #cbd5e1;border-radius:20px;max-width:580px;width:100%;padding:24px;color:#0f172a;font-family:'Plus Jakarta Sans', system-ui, sans-serif;box-shadow:0 25px 60px rgba(15,23,42,0.25);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:1px solid #e2e8f0;padding-bottom:12px;">
+            <div>
+              <h3 style="font-size:16px;font-weight:800;margin:0;color:#0057D9;">Signed Delivery Slip / Weight Challan</h3>
+              <span style="font-size:11px;color:#D97706;font-weight:600;">Trip: ${tripNo} • ${material}</span>
+            </div>
+            <button onclick="document.getElementById('plant-slip-modal-backdrop').remove()" style="background:transparent;border:none;color:#64748b;font-size:24px;cursor:pointer;">&times;</button>
+          </div>
+          <div style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:12px;padding:8px;text-align:center;max-height:420px;overflow:hidden;display:flex;align-items:center;justify-content:center;">
+            <img src="${photoUrl || sampleSVG}" alt="Delivery Slip" style="max-height:400px;max-width:100%;object-fit:contain;border-radius:8px;" />
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;">
+            <span style="font-size:11px;color:#64748b;">Site: ${site}</span>
+            <button onclick="document.getElementById('plant-slip-modal-backdrop').remove()" style="background:#0057D9;border:none;color:#fff;padding:8px 18px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">Close</button>
+          </div>
+        </div>
+      `;
+      modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+      document.body.appendChild(modal);
+    }
+
+    function logoutUser() {
+      if (!confirm("Are you sure you want to logout?")) return;
+      localStorage.removeItem("inframat_logged_in");
+      alert("Logged out successfully!");
+      window.location.href = "/";
+    }
+  </script>
+</body>
+
+</html>

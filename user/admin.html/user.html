@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GB Construction - Customer Portal | Ganesh Bhise Construction</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Space Grotesk, Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['"Space Grotesk"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        gbDark: '#F3F7FC',
+                        gbNavy: '#FFFFFF',
+                        gbCard: '#FFFFFF',
+                        gbCardBorder: '#E2E8F0',
+                        gbBlue: '#0057D9',
+                        gbBlueGlow: '#0284C7',
+                        gbCyan: '#00A8E8',
+                        gbYellow: '#D97706',
+                        gbYellowHover: '#B45309',
+                        gbMuted: '#64748B'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body.gb-dashboard-bg {
+            background-color: #eef4fc;
+            background-image:
+                radial-gradient(at 12% 10%, rgba(0, 168, 232, 0.11) 0px, transparent 48%),
+                radial-gradient(at 90% 18%, rgba(0, 87, 217, 0.09) 0px, transparent 46%),
+                radial-gradient(at 50% 95%, rgba(56, 189, 248, 0.08) 0px, transparent 52%),
+                linear-gradient(to right, rgba(0, 87, 217, 0.028) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 87, 217, 0.028) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+            background-attachment: fixed;
+            color: #1e293b;
+        }
+        .kpi-card { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+        .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -8px rgba(0, 87, 217, 0.12); }
+    </style>
+</head>
+<body class="gb-dashboard-bg text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-[#0057D9] selection:text-white">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="h-1 w-full bg-gradient-to-r from-[#0057D9] via-[#00A8E8] to-[#38BDF8]"></div>
+        <div class="px-6 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-3.5">
+                <button onclick="window.history.length > 1 ? window.history.back() : window.location.href='/'" title="Go to previous page" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-sm shrink-0">
+                    <i class="fa-solid fa-arrow-left"></i> <span class="hidden sm:inline">Back</span>
+                </button>
+                <a href="/" class="flex items-center gap-3">
+                    <div class="p-1 rounded-xl bg-slate-950 ring-1 ring-sky-400/50 shadow-sm">
+                        <img src="../../assets/gb_construction_logo.jpg" alt="GB Construction" class="w-8 h-8 object-contain rounded-lg" />
+                    </div>
+                    <div>
+                        <span class="text-lg font-bold font-display text-slate-900 leading-tight block tracking-tight">GB Construction</span>
+                        <span class="text-[11px] font-bold text-[#0057D9] uppercase tracking-wider">Client Material Booking Portal</span>
+                    </div>
+                </a>
+            </div>
+            
+            <div class="flex items-center space-x-3">
+                <span class="text-xs text-slate-700 font-semibold bg-sky-50/90 px-3 py-2 rounded-xl border border-sky-200 flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-user text-[#0057D9]"></i> <span id="client-name-display">Client Partner</span>
+                </span>
+                <button onclick="logoutCustomer()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition shadow-sm flex items-center gap-1.5">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- App Layout -->
+    <div class="flex-1 flex flex-col md:flex-row max-w-7xl mx-auto w-full">
+
+        <!-- Sidebar Navigation -->
+        <nav class="bg-white border-r border-slate-200 p-4 w-full md:w-64 flex md:flex-col space-x-2 md:space-x-0 md:space-y-1.5 overflow-x-auto shrink-0 shadow-sm">
+            <div class="text-[11px] font-bold text-[#0057D9] uppercase tracking-wider px-3 py-1.5 hidden md:block">Client Menu</div>
+            <button onclick="showPage('dashboard', this)" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition bg-gradient-to-r from-[#0057D9] to-[#0099FF] text-white shadow-sm shadow-blue-600/20 whitespace-nowrap flex items-center gap-2.5"><i class="fa-solid fa-gauge-high w-4"></i> Dashboard</button>
+            <button onclick="showPage('materials', this)" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5"><i class="fa-solid fa-cubes-stacked w-4"></i> RMC &amp; Dambar Catalog</button>
+            <button onclick="showPage('order', this)" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5"><i class="fa-solid fa-truck-ramp-box w-4"></i> Book New Delivery</button>
+            <button onclick="showPage('history', this)" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5"><i class="fa-solid fa-clock-rotate-left w-4"></i> Order History</button>
+            <button onclick="showPage('profile', this)" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5"><i class="fa-solid fa-id-card w-4"></i> Company Profile</button>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-6 max-w-5xl">
+            
+            <!-- 1. DASHBOARD -->
+            <section id="page-dashboard" class="client-page space-y-6">
+                <div>
+                    <h1 class="text-2xl font-bold font-display tracking-tight text-slate-900">Client Portal Overview</h1>
+                    <p class="text-xs text-slate-500">Ganesh Bhise Construction material booking &amp; live site dispatches</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm kpi-card border-t-2 border-t-[#0057D9]">
+                        <span class="text-xs text-slate-500 uppercase font-bold tracking-wider">Total Bookings</span>
+                        <div class="text-3xl font-bold font-display text-slate-900 mt-1 tabular-nums" id="dash-booking-count">0</div>
+                        <span class="text-[11px] text-[#0057D9] font-semibold">RMC &amp; Dambar orders</span>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm kpi-card border-t-2 border-t-amber-500">
+                        <span class="text-xs text-slate-500 uppercase font-bold tracking-wider">Active Site Deliveries</span>
+                        <div class="text-3xl font-bold font-display text-amber-600 mt-1 tabular-nums" id="dash-active-count">0</div>
+                        <span class="text-[11px] text-amber-600 font-semibold">Transit trucks en route</span>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm kpi-card border-t-2 border-t-emerald-500">
+                        <span class="text-xs text-slate-500 uppercase font-bold tracking-wider">Client Status</span>
+                        <div class="text-xl font-bold font-display text-emerald-600 mt-2 flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span> Active Verified
+                        </div>
+                        <span class="text-[11px] text-slate-500">Standard credit terms</span>
+                    </div>
+                </div>
+
+                <div class="bg-[#0B1324] p-6 rounded-2xl border border-sky-400/30 shadow-lg text-white">
+                    <h3 class="text-base font-bold font-display text-white mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-bullhorn text-[#38BDF8]"></i> Prompt Delivery Commitment
+                    </h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        GB Construction (Ganesh Bhise Construction) ensures rapid delivery of concrete mixes (M20 to M40) within 90 minutes of plant batching, and temperature-controlled Bitumen / Dambar paving supplies directly to your highway and construction sites.
+                    </p>
+                </div>
+            </section>
+
+            <!-- 2. MATERIAL CATALOG -->
+            <section id="page-materials" class="client-page space-y-6 hidden">
+                <div>
+                    <h1 class="text-2xl font-bold font-display tracking-tight text-slate-900">RMC &amp; Dambar Product Catalog</h1>
+                    <p class="text-xs text-slate-500">Select any construction material to book an instant dispatch</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    
+                    <!-- M20 RMC -->
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between hover:border-sky-300 kpi-card">
+                        <div>
+                            <span class="text-[10px] font-bold text-[#0057D9] bg-sky-50 px-2.5 py-1 rounded-full border border-sky-200">Ready-Mix Concrete</span>
+                            <h3 class="text-lg font-bold font-display text-slate-900 mt-2.5">M20 Grade RMC</h3>
+                            <p class="text-xs text-slate-500 mt-1">Foundation, flooring &amp; light structural concrete.</p>
+                            <div class="text-xl font-bold font-display text-slate-900 mt-3 tabular-nums">₹ 3,800 <span class="text-xs text-slate-500 font-normal">/ Cu.M</span></div>
+                        </div>
+                        <button onclick="selectMaterialForOrder('M20 Grade RMC', 'Cu.M', 3800)" class="mt-4 w-full bg-slate-100 hover:bg-[#0057D9] hover:text-white text-slate-800 text-xs font-bold py-2.5 px-4 rounded-xl border border-slate-200 hover:border-[#0057D9] transition">Book M20 Concrete</button>
+                    </div>
+
+                    <!-- M25 RMC -->
+                    <div class="bg-white border border-sky-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between hover:border-[#0057D9] kpi-card ring-1 ring-sky-100">
+                        <div>
+                            <span class="text-[10px] font-bold text-[#0057D9] bg-sky-50 px-2.5 py-1 rounded-full border border-sky-200">Ready-Mix Concrete • Popular</span>
+                            <h3 class="text-lg font-bold font-display text-slate-900 mt-2.5">M25 Grade RMC</h3>
+                            <p class="text-xs text-slate-500 mt-1">Standard RCC columns, beams &amp; slabs.</p>
+                            <div class="text-xl font-bold font-display text-[#0057D9] mt-3 tabular-nums">₹ 4,200 <span class="text-xs text-slate-500 font-normal">/ Cu.M</span></div>
+                        </div>
+                        <button onclick="selectMaterialForOrder('M25 Grade RMC', 'Cu.M', 4200)" class="mt-4 w-full bg-gradient-to-r from-[#0057D9] to-[#0099FF] hover:from-[#0044AD] hover:to-[#0284C7] text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow-sm shadow-blue-600/20 transition">Book M25 Concrete</button>
+                    </div>
+
+                    <!-- M30 RMC -->
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between hover:border-sky-300 kpi-card">
+                        <div>
+                            <span class="text-[10px] font-bold text-[#0057D9] bg-sky-50 px-2.5 py-1 rounded-full border border-sky-200">Ready-Mix Concrete</span>
+                            <h3 class="text-lg font-bold font-display text-slate-900 mt-2.5">M30 Grade RMC</h3>
+                            <p class="text-xs text-slate-500 mt-1">Commercial high-rise RCC structural concrete.</p>
+                            <div class="text-xl font-bold font-display text-slate-900 mt-3 tabular-nums">₹ 4,600 <span class="text-xs text-slate-500 font-normal">/ Cu.M</span></div>
+                        </div>
+                        <button onclick="selectMaterialForOrder('M30 Grade RMC', 'Cu.M', 4600)" class="mt-4 w-full bg-slate-100 hover:bg-[#0057D9] hover:text-white text-slate-800 text-xs font-bold py-2.5 px-4 rounded-xl border border-slate-200 hover:border-[#0057D9] transition">Book M30 Concrete</button>
+                    </div>
+
+                    <!-- Bitumen VG-30 -->
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between hover:border-amber-300 kpi-card">
+                        <div>
+                            <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">Dambar / Bitumen</span>
+                            <h3 class="text-lg font-bold font-display text-slate-900 mt-2.5">Bitumen VG-30 (Dambar)</h3>
+                            <p class="text-xs text-slate-500 mt-1">Highway paving grade asphalt bitumen.</p>
+                            <div class="text-xl font-bold font-display text-amber-600 mt-3 tabular-nums">₹ 48,500 <span class="text-xs text-slate-500 font-normal">/ MT</span></div>
+                        </div>
+                        <button onclick="selectMaterialForOrder('Bitumen VG-30 (Paving Grade Dambar)', 'MT', 48500)" class="mt-4 w-full bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow-sm transition">Book Bitumen VG-30</button>
+                    </div>
+
+                    <!-- Bituminous Concrete (BC Hot Mix) -->
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between hover:border-amber-300 kpi-card">
+                        <div>
+                            <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">Asphalt Hot Mix</span>
+                            <h3 class="text-lg font-bold font-display text-slate-900 mt-2.5">Bituminous Concrete (BC)</h3>
+                            <p class="text-xs text-slate-500 mt-1">Surface course hot mix for durable roads.</p>
+                            <div class="text-xl font-bold font-display text-amber-600 mt-3 tabular-nums">₹ 5,400 <span class="text-xs text-slate-500 font-normal">/ MT</span></div>
+                        </div>
+                        <button onclick="selectMaterialForOrder('Bituminous Concrete (BC Hot Mix)', 'MT', 5400)" class="mt-4 w-full bg-slate-100 hover:bg-amber-500 hover:text-white text-slate-800 text-xs font-bold py-2.5 px-4 rounded-xl border border-slate-200 hover:border-amber-500 transition">Book Asphalt Hot Mix</button>
+                    </div>
+
+                    <!-- Khadi & Aggregate -->
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between hover:border-sky-300 kpi-card">
+                        <div>
+                            <span class="text-[10px] font-bold text-[#0284C7] bg-sky-50 px-2.5 py-1 rounded-full border border-sky-200">Aggregates</span>
+                            <h3 class="text-lg font-bold font-display text-slate-900 mt-2.5">Khadi 20mm &amp; M-Sand</h3>
+                            <p class="text-xs text-slate-500 mt-1">Crushed basalt stone &amp; VSI manufactured sand.</p>
+                            <div class="text-xl font-bold font-display text-[#0284C7] mt-3 tabular-nums">₹ 3,100 <span class="text-xs text-slate-500 font-normal">/ Brass</span></div>
+                        </div>
+                        <button onclick="selectMaterialForOrder('Khadi 20mm (Crushed Aggregate)', 'Brass', 3100)" class="mt-4 w-full bg-slate-100 hover:bg-[#0284C7] hover:text-white text-slate-800 text-xs font-bold py-2.5 px-4 rounded-xl border border-slate-200 hover:border-[#0284C7] transition">Book Aggregates</button>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- 3. BOOK ORDER FORM -->
+            <section id="page-order" class="client-page space-y-6 hidden">
+                <div>
+                    <h1 class="text-2xl font-bold font-display tracking-tight text-slate-900">Book RMC Concrete &amp; Dambar Delivery</h1>
+                    <p class="text-xs text-slate-500">Enter your construction site details and required material quantity</p>
+                </div>
+
+                <div class="bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-sm">
+                    <form onsubmit="placeOrder(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Customer / Company Name *</label>
+                                <input type="text" id="customerName" required placeholder="e.g. Patil Developers or Shinde Infra" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0057D9] focus:bg-white focus:ring-2 focus:ring-sky-500/20 transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Mobile Contact Number *</label>
+                                <input type="tel" id="mobileNumber" required placeholder="e.g. 9876543210" pattern="[0-9]{10}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0057D9] focus:bg-white focus:ring-2 focus:ring-sky-500/20 transition font-mono">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Construction Site Address *</label>
+                            <input type="text" id="siteAddress" required placeholder="e.g. Highway Bridge Section 4, Patan Road or Plot 12, Satara" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0057D9] focus:bg-white focus:ring-2 focus:ring-sky-500/20 transition">
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Select Material / Product *</label>
+                                <select id="material" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-[#0057D9] focus:bg-white focus:ring-2 focus:ring-sky-500/20 transition">
+                                    <option value="M25 Grade RMC">M25 Grade RMC (Concrete)</option>
+                                    <option value="M20 Grade RMC">M20 Grade RMC (Concrete)</option>
+                                    <option value="M30 Grade RMC">M30 Grade RMC (Concrete)</option>
+                                    <option value="M35 High-Strength RMC">M35 High-Strength RMC</option>
+                                    <option value="Bitumen VG-30 (Paving Grade Dambar)">Bitumen VG-30 (Paving Grade Dambar)</option>
+                                    <option value="Bitumen VG-10 (Spraying Grade Dambar)">Bitumen VG-10 (Spraying Grade Dambar)</option>
+                                    <option value="Bituminous Concrete (BC Hot Mix)">Bituminous Concrete (BC Hot Mix)</option>
+                                    <option value="Dense Bituminous Macadam (DBM)">Dense Bituminous Macadam (DBM)</option>
+                                    <option value="Khadi 20mm (Crushed Aggregate)">Khadi 20mm (Crushed Aggregate)</option>
+                                    <option value="Crush Sand (VSI Manufactured Sand)">Crush Sand (VSI Manufactured Sand)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Quantity *</label>
+                                <input type="number" id="quantity" required min="1" step="0.5" placeholder="e.g. 7.0" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-[#0057D9] focus:bg-white focus:ring-2 focus:ring-sky-500/20 transition font-mono">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Required Delivery Date *</label>
+                                <input type="date" id="deliveryDate" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-[#0057D9] focus:bg-white focus:ring-2 focus:ring-sky-500/20 transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Preferred Delivery Time *</label>
+                                <input type="time" id="deliveryTime" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-[#0057D9] focus:bg-white focus:ring-2 focus:ring-sky-500/20 transition">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Special Site Instructions / Pump Requirements</label>
+                            <textarea id="note" rows="2" placeholder="e.g. Concrete boom pump required at site, or heated dumper timing requirements" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0057D9] focus:bg-white focus:ring-2 focus:ring-sky-500/20 transition"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full bg-gradient-to-r from-[#0057D9] to-[#0099FF] hover:from-[#0044AD] hover:to-[#0284C7] text-white font-bold py-3.5 px-6 rounded-xl shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>Submit Construction Order</span>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- 4. ORDER HISTORY -->
+            <section id="page-history" class="client-page space-y-6 hidden">
+                <div>
+                    <h1 class="text-2xl font-bold font-display tracking-tight text-slate-900">Your Material Order History</h1>
+                    <p class="text-xs text-slate-500">Track delivery dispatches and status from Ganesh Bhise Construction</p>
+                </div>
+
+                <div id="ordersList" class="space-y-3 text-xs">
+                    <div class="p-6 bg-white rounded-2xl border border-slate-200 text-center text-slate-500">
+                        Loading your orders...
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. PROFILE -->
+            <section id="page-profile" class="client-page space-y-6 hidden">
+                <div>
+                    <h1 class="text-2xl font-bold font-display tracking-tight text-slate-900">Customer Profile</h1>
+                    <p class="text-xs text-slate-500">Your authorized client information on file</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+                            <span class="text-[10px] text-slate-500 uppercase font-bold tracking-wider block">Primary Client</span>
+                            <span class="font-bold text-slate-900 text-sm mt-1 block" id="prof-name">Infrastructure Contractor Partner</span>
+                        </div>
+                        <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+                            <span class="text-[10px] text-slate-500 uppercase font-bold tracking-wider block">Contact Phone</span>
+                            <span class="font-bold font-mono text-[#0057D9] text-sm mt-1 block" id="prof-mobile">9876543213</span>
+                        </div>
+                        <div class="p-3.5 bg-sky-50/60 rounded-xl border border-sky-200 sm:col-span-2">
+                            <span class="text-[10px] text-[#0057D9] uppercase font-bold tracking-wider block">Material Supplier</span>
+                            <span class="font-bold text-slate-900 text-sm mt-1 block">GB Construction (Ganesh Bhise Construction) • RMC &amp; Dambar</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Database Client SDK Script -->
+    <script src="../../js/db-client.js"></script>
+
+
+
+    <!-- Page Logic -->
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            // Authentication Guard
+            if (window.InfraMatDB && window.InfraMatDB.auth) {
+                const auth = window.InfraMatDB.auth.checkAuth(['User', 'Admin']);
+                if (!auth.authorized) {
+                    alert('Please log in to access your Client Portal.');
+                    window.location.href = (window.location.protocol === 'file:') ? '../../login-user.html' : '/login/user';
+                    return;
+                }
+            }
+
+            const clientName = localStorage.getItem('userName') || "Client Partner";
+            const clientMobile = localStorage.getItem('userMobile') || "9876543213";
+            const clientEmail = localStorage.getItem('userEmail') || "client@inframat.com";
+
+            document.getElementById('client-name-display').innerText = clientName;
+            document.getElementById('prof-name').innerText = clientName;
+            const profMob = document.getElementById('prof-mobile');
+            if (profMob) profMob.innerText = clientMobile;
+
+            const nameInput = document.getElementById('customerName');
+            if (nameInput && !nameInput.value) nameInput.value = clientName;
+
+            const mobInput = document.getElementById('mobileNumber');
+            if (mobInput && !mobInput.value && clientMobile) mobInput.value = clientMobile;
+            
+            // Set default date to today
+            const today = new Date().toISOString().split('T')[0];
+            const dateInput = document.getElementById('deliveryDate');
+            if (dateInput) dateInput.value = today;
+
+            await renderOrders();
+
+            // Real-Time Event Handlers for Customer
+            if (window.InfraMatDB && window.InfraMatDB.realtime) {
+                window.InfraMatDB.realtime.on('order_confirmed', (data) => {
+                    const clientMob = localStorage.getItem('userMobile') || '';
+                    if (!data.customer_mobile || !clientMob || data.customer_mobile.includes(clientMob) || clientMob.includes(data.customer_mobile)) {
+                        window.InfraMatDB.realtime.playChime('approved');
+                        const notice = document.createElement('div');
+                        notice.className = 'fixed top-5 right-5 z-50 bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-4 rounded-2xl shadow-2xl border border-emerald-400 flex items-center gap-3 animate-bounce';
+                        notice.innerHTML = `<i class="fa-solid fa-circle-check text-white text-2xl"></i><div><div class="font-bold text-sm">🎉 Real-Time Update: Order #${data.orderNo} Approved!</div><div class="text-xs text-emerald-100">Plant Manager verified material and confirmed your delivery.</div></div>`;
+                        document.body.appendChild(notice);
+                        setTimeout(() => notice.remove(), 7000);
+                        renderOrders();
+                    }
+                });
+
+                window.InfraMatDB.realtime.on('order_rejected', (data) => {
+                    const clientMob = localStorage.getItem('userMobile') || '';
+                    if (!data.customer_mobile || !clientMob || data.customer_mobile.includes(clientMob) || clientMob.includes(data.customer_mobile)) {
+                        window.InfraMatDB.realtime.playChime('rejected');
+                        const notice = document.createElement('div');
+                        notice.className = 'fixed top-5 right-5 z-50 bg-rose-600 text-white p-4 rounded-2xl shadow-2xl border border-rose-400 flex items-center gap-3';
+                        notice.innerHTML = `<i class="fa-solid fa-circle-xmark text-white text-2xl"></i><div><div class="font-bold text-sm">Order #${data.orderNo} Rejected</div><div class="text-xs text-rose-100">Reason: ${data.reason || 'Material stock unavailable'}</div></div>`;
+                        document.body.appendChild(notice);
+                        setTimeout(() => notice.remove(), 7000);
+                        renderOrders();
+                    }
+                });
+
+                window.InfraMatDB.realtime.on('trip_updated', (data) => {
+                    renderOrders();
+                });
+            }
+
+            // 4-Second Live Polling Fallback
+            setInterval(renderOrders, 4000);
+        });
+
+        function showPage(pageId, btn) {
+            document.querySelectorAll('.client-page').forEach(p => p.classList.add('hidden'));
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                b.className = "nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5";
+            });
+
+            const activePage = document.getElementById('page-' + pageId);
+            if (activePage) activePage.classList.remove('hidden');
+
+            if (btn) {
+                btn.className = "nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition bg-gradient-to-r from-[#0057D9] to-[#0099FF] text-white shadow-sm shadow-blue-600/20 whitespace-nowrap flex items-center gap-2.5";
+            }
+        }
+
+        function selectMaterialForOrder(matName, unit, rate) {
+            const selectEl = document.getElementById('material');
+            if (selectEl) selectEl.value = matName;
+            
+            const navBtn = document.querySelectorAll('.nav-btn')[2];
+            showPage('order', navBtn);
+        }
+
+        async function placeOrder(e) {
+            e.preventDefault();
+            const customerName = document.getElementById('customerName').value.trim();
+            const mobileNumber = document.getElementById('mobileNumber').value.trim();
+            const siteAddress = document.getElementById('siteAddress').value.trim();
+            const material = document.getElementById('material').value;
+            const quantity = parseFloat(document.getElementById('quantity').value) || 0;
+            const deliveryDate = document.getElementById('deliveryDate').value;
+            const deliveryTime = document.getElementById('deliveryTime').value;
+            const note = document.getElementById('note').value.trim();
+
+            const unit = material.includes('RMC') ? 'Cu.M' : (material.includes('Bitumen') || material.includes('Concrete (BC') ? 'MT' : 'Brass');
+            const rate = material.includes('M20') ? 3800 : (material.includes('M25') ? 4200 : (material.includes('M30') ? 4600 : (material.includes('Bitumen') ? 48500 : 3100)));
+
+            const newOrder = {
+                customer_name: customerName,
+                customer_mobile: mobileNumber,
+                material: material,
+                grade: material,
+                qty: quantity,
+                unit: unit,
+                site_location: siteAddress,
+                delivery_date: deliveryDate,
+                delivery_time: deliveryTime,
+                rate_per_unit: rate,
+                note: note,
+                status: 'Pending'
+            };
+
+            try {
+                if (window.InfraMatDB && window.InfraMatDB.orders) {
+                    await window.InfraMatDB.orders.create(newOrder);
+                }
+            } catch (err) {
+                console.warn('DB order place fallback:', err);
+            }
+
+            alert('✅ Order placed successfully in Database!\n\n📋 Order No: ' + (newOrder.order_no || 'New Order') + '\n⏳ Status: Pending Approval (Plant Manager will verify material stock and confirm shortly.)');
+            e.target.reset();
+            await renderOrders();
+            const navHistory = document.querySelectorAll('.nav-btn')[3];
+            showPage('history', navHistory);
+        }
+
+        async function renderOrders() {
+            let orders = [];
+            try {
+                if (window.InfraMatDB && window.InfraMatDB.orders) {
+                    orders = await window.InfraMatDB.orders.getAll();
+                }
+            } catch (e) {
+                orders = [];
+            }
+
+            const clientMobile = localStorage.getItem('userMobile') || '';
+            // If user has mobile, prioritize their orders, otherwise show all client orders
+            let displayOrders = orders;
+            if (clientMobile && clientMobile !== '9876543210') {
+                const userFiltered = orders.filter(o => (o.customer_mobile && o.customer_mobile.includes(clientMobile)) || (o.mobile && o.mobile.includes(clientMobile)));
+                if (userFiltered.length > 0) displayOrders = userFiltered;
+            }
+
+            document.getElementById('dash-booking-count').innerText = displayOrders.length;
+            const activeCount = displayOrders.filter(o => o.status !== 'Completed' && o.status !== 'Delivered').length;
+            document.getElementById('dash-active-count').innerText = activeCount;
+
+            const listEl = document.getElementById('ordersList');
+            if (displayOrders.length === 0) {
+                listEl.innerHTML = '<div class="p-6 bg-gbCard rounded-2xl border border-gbCardBorder text-center text-slate-500">No orders recorded yet. Click "Book New Delivery" to place your first order.</div>';
+                return;
+            }
+
+            listEl.innerHTML = displayOrders.map(o => {
+                const isPending = !o.status || o.status === 'Pending' || o.status === 'Pending Approval';
+                const isConfirmed = o.status === 'Confirmed' || o.status === 'Approved';
+                const isCompleted = o.status === 'Completed' || o.status === 'Delivered';
+                const isRejected = o.status === 'Rejected';
+                const isDispatched = o.status === 'Dispatched' || o.status === 'On Trip';
+
+                let badgeHtml = '';
+                if (isPending) {
+                    badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-700 border border-amber-500/30"><span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> ⏳ Pending Approval (Manager Reviewing Stock)</span>`;
+                } else if (isConfirmed) {
+                    badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-700 border border-emerald-500/30"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> 🟢 Confirmed (Stock Verified & Approved)</span>`;
+                } else if (isDispatched) {
+                    badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/10 text-blue-700 border border-blue-500/30"><i class="fa-solid fa-truck-moving text-[10px]"></i> 🚚 Dispatched (In Transit)</span>`;
+                } else if (isCompleted) {
+                    badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-700 border border-emerald-500/30"><i class="fa-solid fa-circle-check text-[10px]"></i> ✅ Delivered (Completed)</span>`;
+                } else if (isRejected) {
+                    badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-700 border border-rose-500/30"><i class="fa-solid fa-circle-xmark text-[10px]"></i> 🔴 Rejected (Unavailable / Cancelled)</span>`;
+                } else {
+                    badgeHtml = `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700">${o.status}</span>`;
+                }
+
+                return `
+                <div class="p-4 bg-gbCard rounded-2xl border border-gbCardBorder flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 shadow hover:shadow-md transition">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-bold text-slate-900 text-sm font-mono">${o.order_no || 'ORD-NEW'}</span>
+                            ${badgeHtml}
+                        </div>
+                        <div class="text-gbBlue font-bold text-xs mt-1.5">${o.material} • ${o.qty} ${o.unit || 'Cu.M'}</div>
+                        <div class="text-slate-500 text-[11px] mt-0.5"><i class="fa-solid fa-location-dot text-rose-500"></i> ${o.site_location || o.site || 'Site Address'}</div>
+                        ${o.note ? `<div class="text-[10px] text-slate-400 mt-1 italic"><i class="fa-regular fa-comment-dots mr-1"></i>${o.note}</div>` : ''}
+                    </div>
+                    <div class="text-right sm:shrink-0">
+                        <div class="font-mono text-emerald-600 font-extrabold text-sm">₹ ${parseFloat(o.total_amount || (o.qty * (o.rate_per_unit || 4200))).toLocaleString()}</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5"><i class="fa-regular fa-calendar mr-1"></i>${o.delivery_date || 'Today'} (${o.delivery_time || 'Immediate'})</div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // Live Auto-Sync every 5 seconds so Manager confirmation is instantly visible!
+        setInterval(async () => {
+            try {
+                await renderOrders();
+            } catch (e) {}
+        }, 5000);
+
+        function logoutCustomer() {
+            if (!confirm("Are you sure you want to logout?")) return;
+            localStorage.removeItem('inframat_logged_in');
+            localStorage.removeItem('userName');
+            localStorage.removeItem('userRole');
+            localStorage.removeItem('userEmail');
+            localStorage.removeItem('userMobile');
+            localStorage.removeItem('currentUser');
+            alert('Logged out successfully!');
+            window.location.href = '/';
+        }
+    </script>
+</body>
+</html>

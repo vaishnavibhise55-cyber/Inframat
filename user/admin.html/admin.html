@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GB Construction - Admin Console | Ganesh Bhise Construction</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Space Grotesk, Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['"Space Grotesk"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        gbBlue: '#0057D9',
+                        gbBlueHover: '#0044AD',
+                        gbCyan: '#00A8E8',
+                        gbNavy: '#0B1324',
+                        gbYellow: '#D97706',
+                        gbMuted: '#64748B'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .gb-dashboard-bg {
+            background-color: #eef4fc;
+            background-image:
+                radial-gradient(at 12% 10%, rgba(0, 168, 232, 0.11) 0px, transparent 48%),
+                radial-gradient(at 90% 18%, rgba(0, 87, 217, 0.09) 0px, transparent 46%),
+                radial-gradient(at 50% 95%, rgba(56, 189, 248, 0.08) 0px, transparent 52%),
+                linear-gradient(to right, rgba(0, 87, 217, 0.028) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 87, 217, 0.028) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+            background-attachment: fixed;
+        }
+        .kpi-card { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+        .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -8px rgba(0, 87, 217, 0.12); }
+        table tbody tr { transition: background-color 0.15s ease; }
+        table tbody tr:hover { background-color: rgba(239, 246, 255, 0.65); }
+    </style>
+</head>
+<body class="gb-dashboard-bg text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-[#0057D9] selection:text-white">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200/90 sticky top-0 z-50 shadow-sm">
+        <div class="h-1 w-full bg-gradient-to-r from-[#0057D9] via-[#00A8E8] to-[#38BDF8]"></div>
+        <div class="px-6 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-3.5">
+                <button onclick="window.history.length > 1 ? window.history.back() : window.location.href='/'" title="Go to home" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-sm shrink-0">
+                    <i class="fa-solid fa-arrow-left"></i> <span class="hidden sm:inline">Home</span>
+                </button>
+                <a href="/" class="flex items-center gap-3">
+                    <div class="p-1 rounded-xl bg-slate-950 ring-1 ring-sky-400/50 shadow-sm">
+                        <img src="../../assets/gb_construction_logo.jpg" alt="GB Construction" class="w-8 h-8 object-contain rounded-lg" />
+                    </div>
+                    <div>
+                        <span class="text-lg font-bold font-display text-slate-900 leading-tight block tracking-tight">GB Construction</span>
+                        <span class="text-[11px] font-bold text-[#0057D9] uppercase tracking-wider">Ganesh Bhise Construction • Admin Console</span>
+                    </div>
+                </a>
+            </div>
+            
+            <!-- Right Side: DB Health Status, Profile Name & Logout Button -->
+            <div class="flex items-center space-x-3">
+                <button onclick="window.InfraMatDB && window.InfraMatDB.checkHealth().then(r => alert('GB Construction Database Active!\n' + JSON.stringify(r, null, 2)))" class="hidden sm:flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs px-3 py-2 rounded-xl font-semibold hover:bg-emerald-100 transition shadow-sm">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span id="header-db-status">DB: Live Connected</span>
+                </button>
+                <span id="admin-name-display" class="text-xs text-slate-700 font-semibold bg-sky-50/90 px-3 py-2 rounded-xl border border-sky-200 flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-user-shield text-[#0057D9]"></i> <span id="profile-name-text">Ganesh Bhise (MD)</span>
+                </span>
+                <button onclick="handleLogout()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition shadow-sm flex items-center gap-1.5">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- App Layout Container (Sidebar + Main Content) -->
+    <div class="flex-1 flex flex-col md:flex-row max-w-7xl mx-auto w-full">
+
+        <!-- Vertical Navigation Sidebar (12 Admin Pages) -->
+        <nav class="bg-white border-r border-slate-200/90 p-4 w-full md:w-64 flex md:flex-col space-x-2 md:space-x-0 md:space-y-1.5 overflow-x-auto shrink-0 shadow-sm">
+            <div class="text-[11px] font-bold text-[#0057D9] uppercase tracking-wider px-3 py-1.5 hidden md:block">Master Operations</div>
+            <button onclick="switchPage('admin-dashboard')" id="nav-admin-dashboard" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition bg-gradient-to-r from-[#0057D9] to-[#0099FF] text-white shadow-sm shadow-blue-600/20 whitespace-nowrap flex items-center gap-2.5"><i class="fa-solid fa-chart-pie w-4"></i> 1. Dashboard Overview</button>
+            <button onclick="switchPage('customers')" id="nav-customers" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5"><i class="fa-solid fa-users w-4"></i> 2. Customers &amp; Builders</button>
+            <button onclick="switchPage('suppliers')" id="nav-suppliers" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5"><i class="fa-solid fa-handshake w-4"></i> 3. Suppliers (Bitumen/Cement)</button>
+            <button onclick="switchPage('materials')" id="nav-materials" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5"><i class="fa-solid fa-cubes-stacked w-4"></i> 4. RMC &amp; Dambar Catalog</button>
+            <button onclick="switchPage('inward')" id="nav-inward" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5"><i class="fa-solid fa-truck-ramp-box w-4"></i> 5. Inward Weighbridge</button>
+            <button onclick="switchPage('raw-stock')" id="nav-raw-stock" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5"><i class="fa-solid fa-boxes-stacked w-4"></i> 6. Silos &amp; Tank Stock</button>
+            <button onclick="switchPage('orders')" id="nav-orders" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5"><i class="fa-solid fa-cart-shopping w-4"></i> 7. RMC &amp; Road Orders</button>
+            <button onclick="switchPage('finished-stock')" id="nav-finished-stock" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5"><i class="fa-solid fa-warehouse w-4"></i> 8. Batched Ready Stock</button>
+            <button onclick="switchPage('vehicles')" id="nav-vehicles" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5"><i class="fa-solid fa-truck-moving w-4"></i> 9. Transit Mixers &amp; Fleet</button>
+            <button onclick="switchPage('trips')" id="nav-trips" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5"><i class="fa-solid fa-route w-4"></i> 10. Site Trips &amp; Paving</button>
+            <button onclick="switchPage('fuel')" id="nav-fuel" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5"><i class="fa-solid fa-gas-pump w-4"></i> 11. Diesel / Fuel Logs</button>
+            <button onclick="switchPage('finance')" id="nav-finance" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5"><i class="fa-solid fa-file-invoice-dollar w-4"></i> 12. Billing &amp; GST Reports</button>
+            <button onclick="switchPage('users')" id="nav-users" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5"><i class="fa-solid fa-id-card-clip w-4 text-emerald-600"></i> 13. Drivers &amp; User Accounts</button>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-6 max-w-5xl">
+            
+            <!-- PAGE 1: Admin Dashboard -->
+            <div id="page-admin-dashboard" class="page-sec space-y-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold font-display tracking-tight text-slate-900">1. GB Construction Operations Overview</h1>
+                        <p class="text-xs text-slate-600">Real-time enterprise metrics for RMC Concrete &amp; Dambar / Bitumen supply</p>
+                    </div>
+                    <button onclick="loadAllAdminData()" class="bg-white hover:bg-sky-50 text-[#0057D9] text-xs px-3.5 py-2 rounded-xl border border-sky-200 transition flex items-center gap-1.5 shadow-sm font-semibold">
+                        <i class="fa-solid fa-rotate"></i> Refresh Data
+                    </button>
+                </div>
+
+                <!-- KPI Metric Cards -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm kpi-card border-t-2 border-t-[#0057D9]">
+                        <div class="flex items-center justify-between text-[#0057D9] mb-2">
+                            <span class="text-xs uppercase font-bold tracking-wider text-slate-500">Total Orders</span>
+                            <i class="fa-solid fa-cart-shopping text-lg"></i>
+                        </div>
+                        <div class="text-2xl font-bold font-display text-slate-900 tabular-nums" id="stat-orders">...</div>
+                        <p class="text-[11px] text-emerald-600 mt-1 font-semibold"><i class="fa-solid fa-arrow-trend-up"></i> RMC &amp; Dambar Active</p>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm kpi-card border-t-2 border-t-[#00A8E8]">
+                        <div class="flex items-center justify-between text-[#0284C7] mb-2">
+                            <span class="text-xs uppercase font-bold tracking-wider text-slate-500">Clients &amp; Builders</span>
+                            <i class="fa-solid fa-users text-lg"></i>
+                        </div>
+                        <div class="text-2xl font-bold font-display text-slate-900 tabular-nums" id="stat-customers">...</div>
+                        <p class="text-[11px] text-slate-500 mt-1">Registered contractors</p>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm kpi-card border-t-2 border-t-emerald-500">
+                        <div class="flex items-center justify-between text-emerald-600 mb-2">
+                            <span class="text-xs uppercase font-bold tracking-wider text-slate-500">Active Fleet</span>
+                            <i class="fa-solid fa-truck-moving text-lg"></i>
+                        </div>
+                        <div class="text-2xl font-bold font-display text-slate-900 tabular-nums" id="stat-vehicles">...</div>
+                        <p class="text-[11px] text-emerald-600 mt-1 font-semibold">Mixers &amp; Tankers active</p>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm kpi-card border-t-2 border-t-amber-500">
+                        <div class="flex items-center justify-between text-amber-600 mb-2">
+                            <span class="text-xs uppercase font-bold tracking-wider text-slate-500">Total Revenue</span>
+                            <i class="fa-solid fa-indian-rupee-sign text-lg"></i>
+                        </div>
+                        <div class="text-2xl font-bold font-display text-slate-900 tabular-nums" id="stat-revenue">₹ 0</div>
+                        <p class="text-[11px] text-[#0057D9] mt-1 font-semibold">Verified collections</p>
+                    </div>
+                </div>
+
+                <!-- Live Quick Lists -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <h3 class="text-sm font-bold font-display text-slate-900 mb-3 flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-[#0057D9]"></i> Recent Site Material Orders</h3>
+                        <div id="dash-recent-orders" class="space-y-2 text-xs">Loading orders...</div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <h3 class="text-sm font-bold font-display text-slate-900 mb-3 flex items-center gap-2"><i class="fa-solid fa-route text-emerald-600"></i> Active Transit Dispatches</h3>
+                        <div id="dash-recent-trips" class="space-y-2 text-xs">Loading dispatches...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE 2: Customers -->
+            <div id="page-customers" class="page-sec space-y-6 hidden">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold font-display tracking-tight text-slate-900">2. Registered Clients &amp; Builders</h1>
+                        <p class="text-xs text-slate-500">Manage contractors, builders, and client accounts</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-sm">
+                    <table class="w-full text-left text-xs text-slate-700">
+                        <thead class="bg-slate-100 text-slate-700 uppercase border-b border-slate-200 font-bold">
+                            <tr>
+                                <th class="p-3.5">Client / Developer</th>
+                                <th class="p-3.5">Mobile Contact</th>
+                                <th class="p-3.5">Email</th>
+                                <th class="p-3.5">Site / Address</th>
+                                <th class="p-3.5 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbl-admin-customers" class="divide-y divide-slate-100">
+                            <tr><td colspan="5" class="p-4 text-center text-slate-400">Loading customers...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PAGE 3: Suppliers -->
+            <div id="page-suppliers" class="page-sec space-y-6 hidden">
+                <div>
+                    <h1 class="text-2xl font-bold font-display tracking-tight text-slate-900">3. Bitumen &amp; Raw Material Suppliers</h1>
+                    <p class="text-xs text-slate-500">Refineries, cement depots, and aggregate crusher vendors</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-sm">
+                    <table class="w-full text-left text-xs text-slate-700">
+                        <thead class="bg-slate-100 text-slate-700 uppercase border-b border-slate-200 font-bold">
+                            <tr>
+                                <th class="p-3.5">Vendor / Refinery</th>
+                                <th class="p-3.5">Contact</th>
+                                <th class="p-3.5">Material Category</th>
+                                <th class="p-3.5">Location</th>
+                                <th class="p-3.5 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbl-admin-suppliers" class="divide-y divide-slate-100">
+                            <tr><td colspan="5" class="p-4 text-center text-slate-400">Loading suppliers...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PAGE 4: Materials Master -->
+            <div id="page-materials" class="page-sec space-y-6 hidden">
+                <div>
+                    <h1 class="text-2xl font-bold font-display tracking-tight text-slate-900">4. RMC Concrete &amp; Dambar Product Master</h1>
+                    <p class="text-xs text-slate-500">Product grades, pricing, and units</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-sm">
+                    <table class="w-full text-left text-xs text-slate-700">
+                        <thead class="bg-slate-100 text-slate-700 uppercase border-b border-slate-200 font-bold">
+                            <tr>
+                                <th class="p-3.5">Material Name</th>
+                                <th class="p-3.5">Type / Class</th>
+                                <th class="p-3.5">Billing Unit</th>
+                                <th class="p-3.5">Rate / Unit</th>
+                                <th class="p-3.5 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbl-admin-materials" class="divide-y divide-slate-100">
+                            <tr><td colspan="5" class="p-4 text-center text-slate-400">Loading materials...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PAGE 5: Raw Inward -->
+            <div id="page-inward" class="page-sec space-y-6 hidden">
+                <div>
+                    <h1 class="text-2xl font-bold font-display tracking-tight text-slate-900">5. Inward Weighbridge Receipts</h1>
+                    <p class="text-xs text-slate-500">Incoming aggregate, cement, and bitumen weighment entries</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-sm">
+                    <table class="w-full text-left text-xs text-slate-700">
+                        <thead class="bg-slate-100 text-slate-700 uppercase border-b border-slate-200 font-bold">
+                            <tr>
+                                <th class="p-3.5">Date</th>
+                                <th class="p-3.5">Material</th>
+                                <th class="p-3.5">Grade/Spec</th>
+                                <th class="p-3.5">Quantity</th>
+                                <th class="p-3.5">Supplier Name</th>
+                                <th class="p-3.5 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbl-admin-inward" class="divide-y divide-slate-100">
+                            <tr><td colspan="6" class="p-4 text-center text-slate-400">Loading inward logs...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PAGE 6: Raw Stock -->
+            <div id="page-raw-stock" class="page-sec space-y-6 hidden">
+                <div>
+                    <h1 class="text-2xl font-bold font-display tracking-tight text-slate-900">6. Silos, Heated Tanks &amp; Aggregate Stock</h1>
+                    <p class="text-xs text-slate-500">Real-time raw material inventory status</p>
+                </div>
+                <div id="admin-raw-stock-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 text-center text-slate-400">Loading stock...</div>
+                </div>
+            </div>
+
+            <!-- PAGE 7: Orders -->
+            <div id="page-orders" class="page-sec space-y-6 hidden">
+                <div>
+                    <h1 class="text-2xl font-bold font-display tracking-tight text-slate-900">7. RMC Concrete &amp; Dambar Customer Orders</h1>
+                    <p class="text-xs text-slate-500">Track and manage client orders</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-sm">
+                    <table class="w-full text-left text-xs text-slate-700">
+                        <thead class="bg-slate-100 text-slate-700 uppercase border-b border-slate-200 font-bold">
+                            <tr>
+                                <th class="p-3.5">Customer</th>
+                                <th class="p-3.5">Contact</th>
+                                <th class="p-3.5">Product Ordered</th>
+                                <th class="p-3.5">Quantity</th>
+                                <th class="p-3.5">Status</th>
+                                <th class="p-3.5 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbl-admin-orders" class="divide-y divide-slate-100">
+                            <tr><td colspan="6" class="p-4 text-center text-slate-400">Loading orders...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PAGE 8: Finished Stock -->
+            <div id="page-finished-stock" class="page-sec space-y-6 hidden">
+                <div>
+                    <h1 class="text-2xl font-bold font-display tracking-tight text-slate-900">8. Batched Ready Stock (Concrete &amp; Asphalt)</h1>
+                    <p class="text-xs text-slate-500">Mixes ready for transport</p>
+                </div>
+                <div id="admin-finished-stock-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 text-center text-slate-400">Loading finished stock...</div>
+                </div>
+            </div>
+
+            <!-- PAGE 9: Vehicles Fleet -->
+            <div id="page-vehicles" class="page-sec space-y-6 hidden">
+                <div>
+                    <h1 class="text-2xl font-bold font-display tracking-tight text-slate-900">9. Transit Mixers &amp; Bitumen Dumpers Fleet</h1>
+                    <p class="text-xs text-slate-500">Fleet status, assigned drivers, and capacity</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-sm">
+                    <table class="w-full text-left text-xs text-slate-700">
+                        <thead class="bg-slate-100 text-slate-700 uppercase border-b border-slate-200 font-bold">
+                            <tr>
+                                <th class="p-3.5">Vehicle Reg No</th>
+                                <th class="p-3.5">Assigned Driver</th>
+                                <th class="p-3.5">Capacity</th>
+                                <th class="p-3.5">Current Status</th>
+                                <th class="p-3.5 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbl-admin-vehicles" class="divide-y divide-slate-100">
+                            <tr><td colspan="5" class="p-4 text-center text-slate-400">Loading vehicles...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PAGE 10: Trips & Delivery -->
+            <div id="page-trips" class="page-sec space-y-6 hidden">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold font-display tracking-tight text-slate-900">10. Site Deliveries &amp; Weight Challans</h1>
+                        <p class="text-xs text-slate-500">Dispatch trips and signed receiver slips</p>
+                    </div>
+                    <span class="text-xs text-blue-600 bg-blue-50 px-3 py-1.5 rounded-xl border border-blue-200 font-semibold">
+                        <i class="fa-solid fa-camera mr-1"></i> Delivery Slip Verification
+                    </span>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-sm">
+                    <table class="w-full text-left text-xs text-slate-700">
+                        <thead class="bg-slate-100 text-slate-700 uppercase border-b border-slate-200 font-bold">
+                            <tr>
+                                <th class="p-3.5">Vehicle</th>
+                                <th class="p-3.5">Driver</th>
+                                <th class="p-3.5">Material &amp; Qty</th>
+                                <th class="p-3.5">Destination Site</th>
+                                <th class="p-3.5">Status</th>
+                                <th class="p-3.5 text-center">Challan Slip</th>
+                                <th class="p-3.5 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbl-admin-trips" class="divide-y divide-slate-100">
+                            <tr><td colspan="7" class="p-4 text-center text-slate-400">Loading trips...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PAGE 11: Diesel / Fuel -->
+            <div id="page-fuel" class="page-sec space-y-6 hidden">
+                <div>
+                    <h1 class="text-2xl font-bold font-display tracking-tight text-slate-900">11. Fleet Fuel &amp; Diesel Consumption</h1>
+                    <p class="text-xs text-slate-500">Monitor fuel fill-ups and fleet expenses</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-sm">
+                    <table class="w-full text-left text-xs text-slate-700">
+                        <thead class="bg-slate-100 text-slate-700 uppercase border-b border-slate-200 font-bold">
+                            <tr>
+                                <th class="p-3.5">Date</th>
+                                <th class="p-3.5">Vehicle</th>
+                                <th class="p-3.5">Driver</th>
+                                <th class="p-3.5">Liters</th>
+                                <th class="p-3.5">Total Cost</th>
+                                <th class="p-3.5 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbl-admin-diesel" class="divide-y divide-slate-100">
+                            <tr><td colspan="6" class="p-4 text-center text-slate-400">Loading fuel logs...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PAGE 12: Finance & Reports -->
+            <div id="page-finance" class="page-sec space-y-6 hidden">
+                <div>
+                    <h1 class="text-2xl font-bold font-display tracking-tight text-slate-900">12. Billing, Tax Invoices &amp; Payments</h1>
+                    <p class="text-xs text-slate-500">Financial entries and customer payments</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-sm">
+                    <table class="w-full text-left text-xs text-slate-700">
+                        <thead class="bg-slate-100 text-slate-700 uppercase border-b border-slate-200 font-bold">
+                            <tr>
+                                <th class="p-3.5">Date</th>
+                                <th class="p-3.5">Customer</th>
+                                <th class="p-3.5">Amount (₹)</th>
+                                <th class="p-3.5">Payment Mode</th>
+                                <th class="p-3.5 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbl-admin-finance" class="divide-y divide-slate-100">
+                            <tr><td colspan="5" class="p-4 text-center text-slate-400">Loading payments...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PAGE 13: Drivers & User Accounts (WITH EDIT & DELETE) -->
+            <div id="page-users" class="page-sec space-y-6 hidden">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold font-display tracking-tight text-slate-900">13. Drivers &amp; System User Accounts</h1>
+                        <p class="text-xs text-slate-500">All driver logins, live status, and registered user accounts (Admin Control: Edit &amp; Delete)</p>
+                    </div>
+                    <button onclick="loadAllAdminData()" class="bg-white hover:bg-slate-100 text-blue-600 text-xs px-3.5 py-2 rounded-xl border border-slate-200 transition flex items-center gap-1.5 shadow-sm font-semibold">
+                        <i class="fa-solid fa-rotate"></i> Refresh Users
+                    </button>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-sm">
+                    <table class="w-full text-left text-xs text-slate-700">
+                        <thead class="bg-slate-100 text-slate-700 uppercase border-b border-slate-200 font-bold">
+                            <tr>
+                                <th class="p-3.5">User / Driver Name</th>
+                                <th class="p-3.5">Mobile Contact</th>
+                                <th class="p-3.5">Role</th>
+                                <th class="p-3.5">Live Duty Status</th>
+                                <th class="p-3.5">Assigned Vehicle</th>
+                                <th class="p-3.5">Active Trips</th>
+                                <th class="p-3.5 text-center">Admin Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbl-admin-users" class="divide-y divide-slate-100">
+                            <tr><td colspan="7" class="p-4 text-center text-slate-400">Loading user and driver accounts...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Delete Confirmation Modal Component -->
+    <div id="admin-delete-modal-backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[10000] hidden flex items-center justify-center p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 shadow-2xl animate-fadeIn text-center">
+            <div class="w-14 h-14 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-4 border border-rose-200">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900" id="delete-modal-title">Delete Entry</h3>
+            <p class="text-xs text-slate-500 mt-2 mb-4 leading-relaxed" id="delete-modal-message">
+                Are you sure you want to delete this record? This action will remove the entry from the database.
+            </p>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 mb-6 truncate" id="delete-modal-item-name">
+                Item: ...
+            </div>
+            <div class="flex items-center gap-3">
+                <button type="button" onclick="closeDeleteModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 px-4 rounded-xl text-xs transition">
+                    Cancel
+                </button>
+                <button type="button" id="btn-modal-confirm-delete" onclick="performAdminDelete()" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-trash-can"></i> Yes, Delete
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Universal Edit Modal Component -->
+    <div id="admin-edit-modal-backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[10000] hidden flex items-center justify-center p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl max-w-lg w-full p-6 shadow-2xl animate-fadeIn">
+            <div class="flex justify-between items-center border-b border-slate-200 pb-3 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-sm font-bold">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900" id="edit-modal-title">Edit Entry</h3>
+                        <span class="text-[11px] text-slate-500" id="edit-modal-subtitle">Update record in database</span>
+                    </div>
+                </div>
+                <button type="button" onclick="closeEditModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+            </div>
+            
+            <form id="admin-edit-form" onsubmit="saveAdminEdit(event)" class="space-y-3.5">
+                <div id="edit-modal-fields" class="space-y-3 max-h-[60vh] overflow-y-auto px-0.5">
+                    <!-- Dynamically generated fields -->
+                </div>
+                
+                <div class="flex items-center gap-3 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeEditModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 px-4 rounded-xl text-xs transition">
+                        Cancel
+                    </button>
+                    <button type="submit" id="btn-modal-save-edit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-check"></i> Save Changes to DB
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="admin-toast-container" class="fixed top-5 right-5 z-[10001] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Database Client SDK Script -->
+    <script src="../../js/db-client.js"></script>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        let pendingDelete = { entity: null, id: null, label: null };
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            // Authentication Guard
+            if (window.InfraMatDB && window.InfraMatDB.auth) {
+                const auth = window.InfraMatDB.auth.checkAuth(['Admin']);
+                if (!auth.authorized) {
+                    alert('Access Denied: Please log in with Administrator credentials.');
+                    window.location.href = (window.location.protocol === 'file:') ? '../../login-admin.html' : '/login/admin';
+                    return;
+                }
+            }
+            const loggedInAdmin = localStorage.getItem('adminName') || localStorage.getItem('userName') || "Ganesh Bhise (MD)";
+            document.getElementById('profile-name-text').innerText = loggedInAdmin;
+            await loadAllAdminData();
+
+            // Real-Time Event Handlers for Admin Console
+            if (window.InfraMatDB && window.InfraMatDB.realtime) {
+                window.InfraMatDB.realtime.on('order_created', (data) => {
+                    showAdminToast(`🔔 Real-Time Alert: New Order #${data.orderNo} received from ${data.customer_name}!`, 'info');
+                    loadAllAdminData();
+                });
+                window.InfraMatDB.realtime.on('order_confirmed', (data) => {
+                    showAdminToast(`✅ Real-Time: Order #${data.orderNo} confirmed by Plant Manager.`, 'success');
+                    loadAllAdminData();
+                });
+                window.InfraMatDB.realtime.on('driver_heartbeat', () => {
+                    loadAllAdminData();
+                });
+                window.InfraMatDB.realtime.on('trip_updated', () => {
+                    loadAllAdminData();
+                });
+            }
+
+            // Continuous 5-second live sync fallback
+            setInterval(loadAllAdminData, 5000);
+        });
+
+        function showAdminToast(msg, type = 'success') {
+            const container = document.getElementById('admin-toast-container');
+            const toast = document.createElement('div');
+            toast.className = `p-4 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 border pointer-events-auto transition-all duration-300 ${
+                type === 'success' ? 'bg-emerald-50 border-emerald-300 text-emerald-800' :
+                type === 'error' ? 'bg-rose-50 border-rose-300 text-rose-800' :
+                'bg-blue-50 border-blue-300 text-blue-800'
+            }`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-check-circle text-emerald-600' : type === 'error' ? 'fa-circle-exclamation text-rose-600' : 'fa-info-circle text-blue-600'}"></i> <span>${msg}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 4000);
+        }
+
+        let currentAdminState = {};
+        let currentAdminUsers = [];
+        let currentLiveDrivers = [];
+        let activeEdit = { entity: null, id: null };
+
+        async function loadAllAdminData() {
+            try {
+                const state = await window.InfraMatDB.getFullState();
+                currentAdminState = state || {};
+
+                // 1. Stats
+                const orders = state.orders || [];
+                const customers = state.customers || [];
+                const vehicles = state.vehicles || [];
+                const payments = state.payments || [];
+                const trips = state.trips || [];
+                const materials = state.materials || [];
+                const inward = state.inward || [];
+                const diesel = state.diesel || [];
+                const suppliers = state.suppliers || [];
+                const rawStock = state.rawStock || {};
+                const finishedStock = state.finishedStock || {};
+
+                // Fetch Users and Live Drivers
+                try {
+                    if (window.InfraMatDB && window.InfraMatDB.users && window.InfraMatDB.users.getAll) {
+                        currentAdminUsers = await window.InfraMatDB.users.getAll();
+                    }
+                    if (window.InfraMatDB && window.InfraMatDB.drivers && window.InfraMatDB.drivers.getLive) {
+                        currentLiveDrivers = await window.InfraMatDB.drivers.getLive();
+                    }
+                } catch (e) {
+                    console.warn("Failed fetching users/drivers:", e);
+                }
+
+                document.getElementById('stat-orders').innerText = orders.length;
+                document.getElementById('stat-customers').innerText = customers.length;
+                document.getElementById('stat-vehicles').innerText = vehicles.length;
+                const totalRev = payments.reduce((sum, p) => sum + (parseFloat(p.amount) || 0), 0);
+                document.getElementById('stat-revenue').innerText = '₹ ' + totalRev.toLocaleString();
+
+                // Recent Orders in Dashboard
+                const recentOrdersEl = document.getElementById('dash-recent-orders');
+                if (orders.length === 0) {
+                    recentOrdersEl.innerHTML = '<p class="text-slate-400">No active orders recorded yet.</p>';
+                } else {
+                    recentOrdersEl.innerHTML = orders.slice(0, 4).map(o => `
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
+                            <div>
+                                <span class="font-bold text-slate-800">${escapeHtml(o.customer || o.customer_name)}</span>
+                                <span class="text-blue-600 block text-[11px] font-medium">${escapeHtml(o.material)} (${o.qty} ${escapeHtml(o.unit || 'Cu.M')})</span>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg text-[10px] font-semibold ${o.status === 'Completed' ? 'bg-emerald-100 text-emerald-700 border border-emerald-300' : 'bg-amber-100 text-amber-800 border border-amber-300'}">${escapeHtml(o.status || 'Confirmed')}</span>
+                        </div>
+                    `).join('');
+                }
+
+                // Recent Trips in Dashboard
+                const recentTripsEl = document.getElementById('dash-recent-trips');
+                if (trips.length === 0) {
+                    recentTripsEl.innerHTML = '<p class="text-slate-400">No active dispatches.</p>';
+                } else {
+                    recentTripsEl.innerHTML = trips.slice(0, 4).map(t => `
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
+                            <div>
+                                <span class="font-bold text-slate-800">${escapeHtml(t.vehicle || t.vehicle_number)} • ${escapeHtml(t.driver || t.driver_name)}</span>
+                                <span class="text-slate-500 block text-[11px]">${escapeHtml(t.site || t.site_location)}</span>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg text-[10px] font-semibold ${t.status === 'Completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-700'}">${escapeHtml(t.status || 'Dispatched')}</span>
+                        </div>
+                    `).join('');
+                }
+
+                // Render Table 2: Customers (WITH EDIT & DELETE)
+                const tblCust = document.getElementById('tbl-admin-customers');
+                tblCust.innerHTML = customers.length ? customers.map(c => `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="p-3.5 font-bold text-slate-800">${escapeHtml(c.name)}</td>
+                        <td class="p-3.5 font-mono text-blue-600 font-semibold">${escapeHtml(c.mobile)}</td>
+                        <td class="p-3.5 text-slate-600">${escapeHtml(c.email || 'N/A')}</td>
+                        <td class="p-3.5 text-slate-600">${escapeHtml(c.address || c.city || 'Site Address')}</td>
+                        <td class="p-3.5 text-center">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button onclick="openAdminEdit('customers', '${c.id}')" title="Edit Customer" class="px-2.5 py-1 text-xs bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white border border-blue-200 rounded-lg transition-colors font-medium inline-flex items-center gap-1 shadow-sm">
+                                    <i class="fa-solid fa-pen-to-square"></i> Edit
+                                </button>
+                                <button onclick="confirmAdminDelete('customers', '${c.id}', '${escapeQuotes(c.name)}')" title="Delete Customer" class="px-2.5 py-1 text-xs bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white border border-rose-200 rounded-lg transition-colors font-medium inline-flex items-center gap-1 shadow-sm">
+                                    <i class="fa-solid fa-trash-can"></i> Delete
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('') : '<tr><td colspan="5" class="p-4 text-center text-slate-400">No customers registered yet.</td></tr>';
+
+                // Render Table 3: Suppliers (WITH EDIT & DELETE)
+                const tblSup = document.getElementById('tbl-admin-suppliers');
+                tblSup.innerHTML = suppliers.length ? suppliers.map(s => `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="p-3.5 font-bold text-slate-800">${escapeHtml(s.name)}</td>
+                        <td class="p-3.5 font-mono text-blue-600 font-semibold">${escapeHtml(s.contact)}</td>
+                        <td class="p-3.5"><span class="px-2.5 py-0.5 bg-slate-100 text-slate-700 border border-slate-200 rounded-lg font-medium text-[11px]">${escapeHtml(s.material_supplied || s.material || 'Raw Material')}</span></td>
+                        <td class="p-3.5 text-slate-600">${escapeHtml(s.address || 'MIDC Industrial Sector')}</td>
+                        <td class="p-3.5 text-center">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button onclick="openAdminEdit('suppliers', '${s.id}')" title="Edit Supplier" class="px-2.5 py-1 text-xs bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white border border-blue-200 rounded-lg transition-colors font-medium inline-flex items-center gap-1 shadow-sm">
+                                    <i class="fa-solid fa-pen-to-square"></i> Edit
+                                </button>
+                                <button onclick="confirmAdminDelete('suppliers', '${s.id}', '${escapeQuotes(s.name)}')" title="Delete Supplier" class="px-2.5 py-1 text-xs bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white border border-rose-200 rounded-lg transition-colors font-medium inline-flex items-center gap-1 shadow-sm">
+                                    <i class="fa-solid fa-trash-can"></i> Delete
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('') : '<tr><td colspan="5" class="p-4 text-center text-slate-400">No suppliers logged in database.</td></tr>';
+
+                // Render Table 4: Materials (WITH EDIT & DELETE)
+                const tblMat = document.getElementById('tbl-admin-materials');
+                tblMat.innerHTML = materials.length ? materials.map(m => `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="p-3.5 font-bold text-slate-800">${escapeHtml(m.name)}</td>
+                        <td class="p-3.5 text-slate-600 font-medium">${escapeHtml(m.type)}</td>
+                        <td class="p-3.5 font-mono font-semibold text-amber-700">${escapeHtml(m.unit)}</td>
+                        <td class="p-3.5 font-mono font-bold text-emerald-600">₹ ${parseFloat(m.price_per_unit || 0).toLocaleString()}</td>
+                        <td class="p-3.5 text-center">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button onclick="openAdminEdit('materials', '${m.id}')" title="Edit Material" class="px-2.5 py-1 text-xs bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white border border-blue-200 rounded-lg transition-colors font-medium inline-flex items-center gap-1 shadow-sm">
+                                    <i class="fa-solid fa-pen-to-square"></i> Edit
+                                </button>
+                                <button onclick="confirmAdminDelete('materials', '${m.id}', '${escapeQuotes(m.name)}')" title="Delete Material" class="px-2.5 py-1 text-xs bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white border border-rose-200 rounded-lg transition-colors font-medium inline-flex items-center gap-1 shadow-sm">
+                                    <i class="fa-solid fa-trash-can"></i> Delete
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('') : '<tr><td colspan="5" class="p-4 text-center text-slate-400">No materials.</td></tr>';
+
+                // Render Table 5: Inward (WITH EDIT & DELETE)
+                const tblInw = document.getElementById('tbl-admin-inward');
+                tblInw.innerHTML = inward.length ? inward.map(i => `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="p-3.5 text-slate-600 font-mono">${escapeHtml(i.date)}</td>
+                        <td class="p-3.5 font-bold text-slate-800">${escapeHtml(i.material)}</td>
+                        <td class="p-3.5 text-slate-600">${escapeHtml(i.materialType || i.material_type || 'Standard')}</td>
+                        <td class="p-3.5 font-bold text-blue-600">${i.qty} ${escapeHtml(i.unit || '')}</td>
+                        <td class="p-3.5 text-slate-600">${escapeHtml(i.supplierName || i.supplier_name || 'N/A')}</td>
+                        <td class="p-3.5 text-center">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button onclick="openAdminEdit('inward', '${i.id}')" title="Edit Inward" class="px-2.5 py-1 text-xs bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white border border-blue-200 rounded-lg transition-colors font-medium inline-flex items-center gap-1 shadow-sm">
+                                    <i class="fa-solid fa-pen-to-square"></i> Edit
+                                </button>
+                                <button onclick="confirmAdminDelete('inward', '${i.id}', '${escapeQuotes(i.material)} (${i.date})')" title="Delete Inward Receipt" class="px-2.5 py-1 text-xs bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white border border-rose-200 rounded-lg transition-colors font-medium inline-flex items-center gap-1 shadow-sm">
+                                    <i class="fa-solid fa-trash-can"></i> Delete
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('') : '<tr><td colspan="6" class="p-4 text-center text-slate-400">No inward entries in database.</td></tr>';
+
+                // Render Grid 6: Raw Stock
+                const rawGrid = document.getElementById('admin-raw-stock-grid');
+                const rawKeys = Object.keys(rawStock);
+                rawGrid.innerHTML = rawKeys.length ? rawKeys.map(k => `
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                        <span class="text-xs text-slate-500 uppercase font-bold tracking-wider">${escapeHtml(k)}</span>
+                        <div class="text-2xl font-black text-blue-600 mt-1">${rawStock[k]}</div>
+                        <span class="text-[11px] text-slate-400 font-medium">In Plant Silo / Heated Tank</span>
+                    </div>
+                `).join('') : '<div class="col-span-3 p-6 bg-white rounded-xl border border-slate-200 text-center text-slate-400">No raw materials in stock. Log inward materials to populate stock.</div>';
+
+                // Render Table 7: Orders (WITH STOCK VERIFICATION, CONFIRM, EDIT & DELETE)
+                const tblOrd = document.getElementById('tbl-admin-orders');
+                tblOrd.innerHTML = orders.length ? orders.map(o => {
+                    const isAvail = o.is_stock_available !== false;
+                    const avail = o.available_stock != null ? o.available_stock : 0;
+                    const isPending = !o.status || o.status === 'Pending' || o.status === 'Pending Approval';
+                    return `
+                        <tr class="hover:bg-slate-50/80 transition-colors">
+                            <td class="p-3.5">
+                                <div class="font-bold text-slate-800">${escapeHtml(o.customer || o.customer_name)}</div>
+                                <div class="text-[11px] text-slate-500">${escapeHtml(o.site_location || 'Site')}</div>
+                            </td>
+                            <td class="p-3.5 font-mono text-blue-600 font-semibold">${escapeHtml(o.mobile || o.customer_mobile || 'N/A')}</td>
+                            <td class="p-3.5 text-slate-700 font-medium">${escapeHtml(o.material)}</td>
+                            <td class="p-3.5 font-bold text-slate-900">${o.qty} ${escapeHtml(o.unit || 'Cu.M')}</td>
+                            <td class="p-3.5">
+                                ${isAvail ? `
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-300 inline-flex items-center gap-1">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> In Stock (${avail})
+                                    </span>
+                                ` : `
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-300 inline-flex items-center gap-1">
+                                        <i class="fa-solid fa-triangle-exclamation text-amber-500"></i> Low Stock (${avail})
+                                    </span>
+                                `}
+                            </td>
+                            <td class="p-3.5">
+                                <span class="px-2.5 py-1 rounded-lg text-[10px] font-semibold ${isPending ? 'bg-amber-100 text-amber-800 border border-amber-300' : (o.status === 'Completed' || o.status === 'Delivered') ? 'bg-emerald-100 text-emerald-700 border border-emerald-300' : 'bg-blue-100 text-blue-700 border border-blue-300'}">
+                                    ${escapeHtml(o.status || 'Pending')}
+                                </span>
+                            </td>
+                            <td class="p-3.5 text-center">
+                                <div class="inline-flex items-center gap-1.5">
+                                    ${isPending ? `
+                                        <button onclick="adminConfirmOrder('${o.id}')" title="Confirm Order & Deduct Stock" class="px-2.5 py-1 text-xs bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-colors font-bold inline-flex items-center gap-1 shadow-sm">
+                                            <i class="fa-solid fa-check"></i> Confirm
+                                        </button>
+                                    ` : ''}
+                                    <button onclick="openAdminEdit('orders', '${o.id}')" title="Edit Order" class="px-2.5 py-1 text-xs bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white border border-blue-200 rounded-lg transition-colors font-medium inline-flex items-center gap-1 shadow-sm">
+                                        <i class="fa-solid fa-pen-to-square"></i> Edit
+                                    </button>
+                                    <button onclick="confirmAdminDelete('orders', '${o.id}', '${escapeQuotes(o.customer || o.customer_name)} - ${escapeQuotes(o.material)}')" title="Delete Order" class="px-2.5 py-1 text-xs bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white border border-rose-200 rounded-lg transition-colors font-medium inline-flex items-center gap-1 shadow-sm">
+                                        <i class="fa-solid fa-trash-can"></i> Delete
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('') : '<tr><td colspan="7" class="p-4 text-center text-slate-400">No orders in database.</td></tr>';
+
+                // Render Grid 8: Finished Stock
+                const fsGrid = document.getElementById('admin-finished-stock-grid');
+                const fsKeys = Object.keys(finishedStock);
+                fsGrid.innerHTML = fsKeys.length ? fsKeys.map(k => `
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 text-center shadow-sm">
+                        <div class="text-xs font-bold text-slate-500 uppercase">${escapeHtml(k)}</div>
+                        <div class="text-2xl font-black text-slate-900 my-1">${finishedStock[k]} <span class="text-xs text-blue-600 font-normal">Unit</span></div>
+                        <span class="text-[10px] text-emerald-600 font-semibold">Batch Ready for Dispatch</span>
+                    </div>
+                `).join('') : '<div class="col-span-3 p-6 bg-white rounded-xl border border-slate-200 text-center text-slate-400">No finished batch stock in database yet. Record plant production batches to populate stock.</div>';
+
+                // Render Table 9: Vehicles (WITH EDIT & DELETE)
+                const tblVeh = document.getElementById('tbl-admin-vehicles');
+                tblVeh.innerHTML = vehicles.length ? vehicles.map(v => `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="p-3.5 font-mono font-bold text-blue-600">${escapeHtml(v.number)}</td>
+                        <td class="p-3.5 text-slate-800 font-medium">${escapeHtml(v.driver || 'Unassigned')}</td>
+                        <td class="p-3.5 text-slate-600 font-mono">${escapeHtml(v.capacity || '7.0 Cu.M')}</td>
+                        <td class="p-3.5"><span class="px-2.5 py-1 rounded-lg text-[10px] font-semibold ${v.status === 'Available' ? 'bg-emerald-100 text-emerald-700 border border-emerald-300' : 'bg-blue-100 text-blue-700 border border-blue-300'}">${escapeHtml(v.status)}</span></td>
+                        <td class="p-3.5 text-center">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button onclick="openAdminEdit('vehicles', '${v.id}')" title="Edit Vehicle" class="px-2.5 py-1 text-xs bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white border border-blue-200 rounded-lg transition-colors font-medium inline-flex items-center gap-1 shadow-sm">
+                                    <i class="fa-solid fa-pen-to-square"></i> Edit
+                                </button>
+                                <button onclick="confirmAdminDelete('vehicles', '${v.id}', '${escapeQuotes(v.number)}')" title="Delete Vehicle" class="px-2.5 py-1 text-xs bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white border border-rose-200 rounded-lg transition-colors font-medium inline-flex items-center gap-1 shadow-sm">
+                                    <i class="fa-solid fa-trash-can"></i> Delete
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('') : '<tr><td colspan="5" class="p-4 text-center text-slate-400">No vehicles in fleet.</td></tr>';
+
+                // Render Table 10: Trips (WITH EDIT, DELETE & SLIP MODAL)
+                const tblTrp = document.getElementById('tbl-admin-trips');
+                tblTrp.innerHTML = trips.length ? trips.map(t => `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="p-3.5 font-mono text-blue-600 font-bold">${escapeHtml(t.vehicle || t.vehicle_number)}</td>
+                        <td class="p-3.5 text-slate-800 font-medium">${escapeHtml(t.driver || t.driver_name)}</td>
+                        <td class="p-3.5 text-slate-700">${escapeHtml(t.material)} (${t.qty} ${escapeHtml(t.unit || 'Cu.M')})</td>
+                        <td class="p-3.5 text-slate-600">${escapeHtml(t.site || t.site_location)}</td>
+                        <td class="p-3.5"><span class="px-2.5 py-1 rounded-lg text-[10px] font-semibold ${t.status === 'Completed' ? 'bg-emerald-100 text-emerald-700 border border-emerald-300' : 'bg-blue-100 text-blue-700 border border-blue-300'}">${escapeHtml(t.status)}</span></td>
+                        <td class="p-3.5 text-center">
+                            ${(t.proof_image_url || t.status === 'Completed') ? `
+                                <button onclick="viewSlipPhoto('${escapeQuotes(t.proof_image_url || '')}', '${escapeQuotes(t.trip_no || 'TRP-SLIP')}', '${escapeQuotes(t.material)}', '${escapeQuotes(t.site || t.site_location)}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-600 hover:text-white text-blue-700 text-[11px] font-semibold border border-blue-200 transition inline-flex items-center gap-1 shadow-sm">
+                                    <i class="fa-solid fa-receipt"></i> Slip
+                                </button>
+                            ` : `<span class="text-slate-400 text-[10px]">In Transit</span>`}
+                        </td>
+                        <td class="p-3.5 text-center">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button onclick="openAdminEdit('trips', '${t.id}')" title="Edit Trip" class="px-2.5 py-1 text-xs bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white border border-blue-200 rounded-lg transition-colors font-medium inline-flex items-center gap-1 shadow-sm">
+                                    <i class="fa-solid fa-pen-to-square"></i> Edit
+                                </button>
+                                <button onclick="confirmAdminDelete('trips', '${t.id}', '${escapeQuotes(t.trip_no || 'Trip')} - ${escapeQuotes(t.vehicle || t.vehicle_number)}')" title="Delete Trip" class="px-2.5 py-1 text-xs bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white border border-rose-200 rounded-lg transition-colors font-medium inline-flex items-center gap-1 shadow-sm">
+                                    <i class="fa-solid fa-trash-can"></i> Delete
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('') : '<tr><td colspan="7" class="p-4 text-center text-slate-400">No trips recorded.</td></tr>';
+
+                // Render Table 11: Fuel (WITH EDIT & DELETE)
+                const tblDsl = document.getElementById('tbl-admin-diesel');
+                tblDsl.innerHTML = diesel.length ? diesel.map(d => `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="p-3.5 text-slate-600 font-mono">${escapeHtml(d.date)}</td>
+                        <td class="p-3.5 font-mono text-blue-600 font-bold">${escapeHtml(d.vehicle || d.vehicle_number)}</td>
+                        <td class="p-3.5 text-slate-800 font-medium">${escapeHtml(d.driver || d.driver_name || 'Driver')}</td>
+                        <td class="p-3.5 text-slate-700 font-bold font-mono">${d.liters} Ltr</td>
+                        <td class="p-3.5 font-mono font-bold text-emerald-600">₹ ${parseFloat(d.amount || 0).toLocaleString()}</td>
+                        <td class="p-3.5 text-center">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button onclick="openAdminEdit('diesel', '${d.id}')" title="Edit Fuel" class="px-2.5 py-1 text-xs bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white border border-blue-200 rounded-lg transition-colors font-medium inline-flex items-center gap-1 shadow-sm">
+                                    <i class="fa-solid fa-pen-to-square"></i> Edit
+                                </button>
+                                <button onclick="confirmAdminDelete('diesel', '${d.id}', '${escapeQuotes(d.vehicle || d.vehicle_number)} Fuel (${d.date})')" title="Delete Fuel Record" class="px-2.5 py-1 text-xs bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white border border-rose-200 rounded-lg transition-colors font-medium inline-flex items-center gap-1 shadow-sm">
+                                    <i class="fa-solid fa-trash-can"></i> Delete
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('') : '<tr><td colspan="6" class="p-4 text-center text-slate-400">No fuel records.</td></tr>';
+
+                // Render Table 12: Finance (WITH EDIT & DELETE)
+                const tblFin = document.getElementById('tbl-admin-finance');
+                tblFin.innerHTML = payments.length ? payments.map(p => `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="p-3.5 text-slate-600 font-mono">${escapeHtml(p.date)}</td>
+                        <td class="p-3.5 font-bold text-slate-800">${escapeHtml(p.customer || p.customer_name)}</td>
+                        <td class="p-3.5 font-mono font-bold text-emerald-600">₹ ${parseFloat(p.amount || 0).toLocaleString()}</td>
+                        <td class="p-3.5 text-slate-700 font-medium">${escapeHtml(p.mode)}</td>
+                        <td class="p-3.5 text-center">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button onclick="openAdminEdit('payments', '${p.id}')" title="Edit Payment" class="px-2.5 py-1 text-xs bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white border border-blue-200 rounded-lg transition-colors font-medium inline-flex items-center gap-1 shadow-sm">
+                                    <i class="fa-solid fa-pen-to-square"></i> Edit
+                                </button>
+                                <button onclick="confirmAdminDelete('payments', '${p.id}', '${escapeQuotes(p.customer || p.customer_name)} - ₹${p.amount}')" title="Delete Payment Record" class="px-2.5 py-1 text-xs bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white border border-rose-200 rounded-lg transition-colors font-medium inline-flex items-center gap-1 shadow-sm">
+                                    <i class="fa-solid fa-trash-can"></i> Delete
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('') : '<tr><td colspan="5" class="p-4 text-center text-slate-400">No payment logs.</td></tr>';
+
+                // Render Table 13: Drivers & User Accounts (WITH LIVE DUTY STATUS, EDIT & DELETE)
+                const tblUsers = document.getElementById('tbl-admin-users');
+                if (tblUsers) {
+                    const allUsers = (currentAdminUsers && currentAdminUsers.length) ? currentAdminUsers : [];
+                    tblUsers.innerHTML = allUsers.length ? allUsers.map(u => {
+                        const driverMatch = currentLiveDrivers.find(d => d.id == u.id || d.mobile == u.mobile);
+                        const isOnline = driverMatch ? (driverMatch.status === 'Online' || driverMatch.status === 'On Duty') : (u.status === 'Online' || u.status === 'Active');
+                        const assignedVeh = driverMatch ? (driverMatch.vehicle || 'Not assigned') : (u.role === 'Driver' ? 'MH-12-GB-1001' : '-');
+                        const activeTripsCount = driverMatch ? (driverMatch.active_trips || 0) : 0;
+
+                        return `
+                            <tr class="hover:bg-slate-50/80 transition-colors">
+                                <td class="p-3.5">
+                                    <div class="font-bold text-slate-900 flex items-center gap-2">
+                                        <div class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-blue-600 text-xs font-bold border border-slate-200">
+                                            <i class="fa-solid ${u.role === 'Driver' ? 'fa-id-badge text-emerald-600' : u.role === 'Manager' ? 'fa-industry text-amber-600' : 'fa-user'}"></i>
+                                        </div>
+                                        ${escapeHtml(u.full_name || u.name || 'User')}
+                                    </div>
+                                    <div class="text-[11px] text-slate-500 font-mono">${escapeHtml(u.email || '')}</div>
+                                </td>
+                                <td class="p-3.5 font-mono text-blue-600 font-semibold">${escapeHtml(u.mobile || 'N/A')}</td>
+                                <td class="p-3.5">
+                                    <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-bold ${u.role === 'Driver' ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : u.role === 'Manager' ? 'bg-amber-100 text-amber-800 border border-amber-300' : u.role === 'Admin' ? 'bg-purple-100 text-purple-800 border border-purple-300' : 'bg-slate-100 text-slate-700 border border-slate-200'}">
+                                        ${escapeHtml(u.role || 'User')}
+                                    </span>
+                                </td>
+                                <td class="p-3.5">
+                                    <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${isOnline ? 'bg-emerald-50 text-emerald-700 border border-emerald-300 inline-flex items-center gap-1.5' : 'bg-slate-100 text-slate-600 border border-slate-200 inline-flex items-center gap-1.5'}">
+                                        <span class="w-2 h-2 rounded-full ${isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}"></span>
+                                        ${isOnline ? 'Online (Duty On)' : 'Offline'}
+                                    </span>
+                                </td>
+                                <td class="p-3.5 font-mono text-slate-700 font-bold">${escapeHtml(assignedVeh)}</td>
+                                <td class="p-3.5 font-bold text-amber-700">${activeTripsCount} Trips Active</td>
+                                <td class="p-3.5 text-center">
+                                    <div class="inline-flex items-center gap-1.5">
+                                        <button onclick="openAdminEdit('users', '${u.id}')" title="Edit Account" class="px-2.5 py-1 text-xs bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white border border-blue-200 rounded-lg transition-colors font-medium inline-flex items-center gap-1 shadow-sm">
+                                            <i class="fa-solid fa-pen-to-square"></i> Edit
+                                        </button>
+                                        <button onclick="confirmAdminDelete('users', '${u.id}', '${escapeQuotes(u.full_name || u.name)} (${u.role})')" title="Delete Account" class="px-2.5 py-1 text-xs bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white border border-rose-200 rounded-lg transition-colors font-medium inline-flex items-center gap-1 shadow-sm">
+                                            <i class="fa-solid fa-trash-can"></i> Delete
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('') : '<tr><td colspan="7" class="p-4 text-center text-slate-400">No user accounts found.</td></tr>';
+                }
+
+            } catch (e) {
+                console.error('Error loading admin data:', e);
+            }
+        }
+
+        // =========================================================================
+        // UNIVERSAL ADMIN EDIT MODAL LOGIC
+        // =========================================================================
+        function openAdminEdit(entity, id) {
+            activeEdit = { entity, id };
+            const container = document.getElementById('edit-modal-fields');
+            document.getElementById('edit-modal-title').textContent = `Edit ${formatEntityTitle(entity)}`;
+            document.getElementById('edit-modal-subtitle').textContent = `Update record #${id} directly in database`;
+
+            let item = null;
+            if (entity === 'users') {
+                item = currentAdminUsers.find(u => u.id == id);
+            } else {
+                const list = currentAdminState[entity] || [];
+                item = list.find(x => x.id == id);
+            }
+
+            if (!item) {
+                item = {};
+            }
+
+            let fieldsHtml = '';
+
+            if (entity === 'customers') {
+                fieldsHtml = `
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Contractor / Customer Name</label>
+                        <input name="name" required value="${escapeHtml(item.name || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Mobile Contact</label>
+                        <input name="mobile" required value="${escapeHtml(item.mobile || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Email Address</label>
+                        <input name="email" value="${escapeHtml(item.email || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Site / City Address</label>
+                        <input name="address" value="${escapeHtml(item.address || item.city || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                `;
+            } else if (entity === 'suppliers') {
+                fieldsHtml = `
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Supplier / Refinery Name</label>
+                        <input name="name" required value="${escapeHtml(item.name || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Mobile Contact</label>
+                        <input name="contact" required value="${escapeHtml(item.contact || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Material Supplied</label>
+                        <input name="material_supplied" value="${escapeHtml(item.material_supplied || item.material || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Address / Plant Location</label>
+                        <input name="address" value="${escapeHtml(item.address || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                `;
+            } else if (entity === 'materials') {
+                fieldsHtml = `
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Product / Grade Name</label>
+                        <input name="name" required value="${escapeHtml(item.name || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Category / Type</label>
+                        <input name="type" value="${escapeHtml(item.type || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Unit</label>
+                            <input name="unit" value="${escapeHtml(item.unit || 'Cu.M')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Rate / Price per Unit (₹)</label>
+                            <input type="number" step="0.5" name="price_per_unit" value="${item.price_per_unit || ''}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                        </div>
+                    </div>
+                `;
+            } else if (entity === 'orders') {
+                fieldsHtml = `
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Customer Name</label>
+                        <input name="customer_name" required value="${escapeHtml(item.customer || item.customer_name || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Mobile Contact</label>
+                        <input name="customer_mobile" value="${escapeHtml(item.mobile || item.customer_mobile || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Ordered Material</label>
+                        <input name="material" required value="${escapeHtml(item.material || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Quantity</label>
+                            <input type="number" step="0.5" name="qty" required value="${item.qty || ''}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Unit</label>
+                            <input name="unit" value="${escapeHtml(item.unit || 'Cu.M')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Site Destination</label>
+                        <input name="site_location" value="${escapeHtml(item.site_location || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+                        <select name="status" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                            <option value="Pending" ${item.status === 'Pending' ? 'selected' : ''}>Pending (Awaiting Approval)</option>
+                            <option value="Confirmed" ${item.status === 'Confirmed' ? 'selected' : ''}>Confirmed (Stock Approved)</option>
+                            <option value="Dispatched" ${item.status === 'Dispatched' ? 'selected' : ''}>Dispatched (In Transit)</option>
+                            <option value="Delivered" ${item.status === 'Delivered' || item.status === 'Completed' ? 'selected' : ''}>Delivered (Completed)</option>
+                            <option value="Rejected" ${item.status === 'Rejected' ? 'selected' : ''}>Rejected (Declined)</option>
+                        </select>
+                    </div>
+                `;
+            } else if (entity === 'vehicles') {
+                fieldsHtml = `
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Vehicle Registration Number</label>
+                        <input name="number" required value="${escapeHtml(item.number || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Vehicle Type</label>
+                        <input name="type" value="${escapeHtml(item.type || 'Transit Mixer')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Assigned Driver</label>
+                        <input name="driver" value="${escapeHtml(item.driver || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Capacity</label>
+                            <input name="capacity" value="${escapeHtml(item.capacity || '7.0 Cu.M')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+                            <select name="status" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                                <option value="Available" ${item.status === 'Available' ? 'selected' : ''}>Available</option>
+                                <option value="On Trip" ${item.status === 'On Trip' ? 'selected' : ''}>On Trip</option>
+                                <option value="Maintenance" ${item.status === 'Maintenance' ? 'selected' : ''}>Maintenance</option>
+                            </select>
+                        </div>
+                    </div>
+                `;
+            } else if (entity === 'trips') {
+                fieldsHtml = `
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Vehicle Number</label>
+                        <input name="vehicle_number" required value="${escapeHtml(item.vehicle || item.vehicle_number || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Driver Name</label>
+                        <input name="driver_name" value="${escapeHtml(item.driver || item.driver_name || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Customer / Site Name</label>
+                        <input name="customer_name" value="${escapeHtml(item.customer_name || item.customer || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Material</label>
+                            <input name="material" value="${escapeHtml(item.material || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Quantity</label>
+                            <input type="number" step="0.5" name="qty" value="${item.qty || ''}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Destination Site</label>
+                        <input name="site_location" value="${escapeHtml(item.site || item.site_location || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Trip Status</label>
+                        <select name="status" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                            <option value="Dispatched" ${item.status === 'Dispatched' ? 'selected' : ''}>Dispatched (En route)</option>
+                            <option value="Completed" ${item.status === 'Completed' ? 'selected' : ''}>Completed (Delivered &amp; Signed)</option>
+                        </select>
+                    </div>
+                `;
+            } else if (entity === 'diesel') {
+                fieldsHtml = `
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Fuel Date</label>
+                        <input type="date" name="date" required value="${item.date || ''}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Vehicle Number</label>
+                        <input name="vehicle_number" required value="${escapeHtml(item.vehicle || item.vehicle_number || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Driver Name</label>
+                        <input name="driver_name" value="${escapeHtml(item.driver || item.driver_name || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Liters</label>
+                            <input type="number" step="0.1" name="liters" required value="${item.liters || ''}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Total Amount (₹)</label>
+                            <input type="number" step="1" name="amount" required value="${item.amount || ''}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                        </div>
+                    </div>
+                `;
+            } else if (entity === 'payments') {
+                fieldsHtml = `
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Payment Date</label>
+                        <input type="date" name="date" required value="${item.date || ''}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Customer Name</label>
+                        <input name="customer_name" required value="${escapeHtml(item.customer || item.customer_name || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Amount Paid (₹)</label>
+                        <input type="number" step="1" name="amount" required value="${item.amount || ''}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Payment Mode</label>
+                        <input name="mode" value="${escapeHtml(item.mode || 'NEFT / RTGS')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                `;
+            } else if (entity === 'inward') {
+                fieldsHtml = `
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
+                        <input type="date" name="date" required value="${item.date || ''}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Material Name</label>
+                        <input name="material" required value="${escapeHtml(item.material || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Type / Specification</label>
+                        <input name="material_type" value="${escapeHtml(item.materialType || item.material_type || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Qty</label>
+                            <input type="number" step="0.5" name="qty" required value="${item.qty || ''}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Unit</label>
+                            <input name="unit" value="${escapeHtml(item.unit || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Supplier Name</label>
+                        <input name="supplier_name" value="${escapeHtml(item.supplierName || item.supplier_name || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                `;
+            } else if (entity === 'users') {
+                fieldsHtml = `
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+                        <input name="full_name" required value="${escapeHtml(item.full_name || item.name || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Mobile Contact</label>
+                        <input name="mobile" required value="${escapeHtml(item.mobile || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Email Address</label>
+                        <input name="email" value="${escapeHtml(item.email || '')}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Account Role</label>
+                            <select name="role" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                                <option value="Driver" ${item.role === 'Driver' ? 'selected' : ''}>Driver</option>
+                                <option value="Manager" ${item.role === 'Manager' ? 'selected' : ''}>Manager</option>
+                                <option value="Admin" ${item.role === 'Admin' ? 'selected' : ''}>Admin</option>
+                                <option value="User" ${item.role === 'User' ? 'selected' : ''}>Customer / User</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+                            <select name="status" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                                <option value="Active" ${item.status === 'Active' ? 'selected' : ''}>Active</option>
+                                <option value="Inactive" ${item.status === 'Inactive' ? 'selected' : ''}>Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = fieldsHtml;
+            document.getElementById('admin-edit-modal-backdrop').classList.remove('hidden');
+        }
+
+        function closeEditModal() {
+            document.getElementById('admin-edit-modal-backdrop').classList.add('hidden');
+            activeEdit = { entity: null, id: null };
+        }
+
+        async function saveAdminEdit(e) {
+            e.preventDefault();
+            if (!activeEdit.entity || !activeEdit.id) return;
+
+            const form = document.getElementById('admin-edit-form');
+            const formData = new FormData(form);
+            const payload = {};
+            for (let [key, val] of formData.entries()) {
+                payload[key] = val;
+            }
+
+            const btn = document.getElementById('btn-modal-save-edit');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="inline-block animate-spin mr-1">⌛</span> Saving...';
+
+            try {
+                const { entity, id } = activeEdit;
+                if (window.InfraMatDB && window.InfraMatDB[entity] && typeof window.InfraMatDB[entity].update === 'function') {
+                    await window.InfraMatDB[entity].update(id, payload);
+                } else {
+                    const endpointMap = {
+                        'customers': `/api/customers/${id}`,
+                        'suppliers': `/api/suppliers/${id}`,
+                        'materials': `/api/materials/${id}`,
+                        'inward': `/api/raw-inward/${id}`,
+                        'orders': `/api/orders/${id}`,
+                        'vehicles': `/api/vehicles/${id}`,
+                        'trips': `/api/trips/${id}`,
+                        'diesel': `/api/diesel-logs/${id}`,
+                        'payments': `/api/payments/${id}`,
+                        'users': `/api/users/${id}`
+                    };
+                    const url = endpointMap[entity];
+                    if (url) {
+                        await fetch(url, {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                    }
+                }
+
+                closeEditModal();
+                showAdminToast(`Updated ${formatEntityTitle(entity)} record #${id} successfully!`, 'success');
+                await loadAllAdminData();
+            } catch (err) {
+                console.error('Save error:', err);
+                showAdminToast(`Failed to update: ${err.message}`, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> Save Changes to DB';
+            }
+        }
+
+        async function adminConfirmOrder(orderId) {
+            if (!confirm(`Are you sure you want to approve & confirm Order #${orderId}? Stock will be verified and deducted automatically.`)) return;
+            try {
+                if (window.InfraMatDB && window.InfraMatDB.orders && window.InfraMatDB.orders.confirm) {
+                    await window.InfraMatDB.orders.confirm(orderId, { force: true });
+                }
+                showAdminToast(`Order #${orderId} Confirmed successfully!`, 'success');
+                await loadAllAdminData();
+            } catch (err) {
+                showAdminToast(`Order approval failed: ${err.message}`, 'error');
+            }
+        }
+
+        // =========================================================================
+        // DELETE ENTRY CONFIRMATION & EXECUTION LOGIC
+        // =========================================================================
+        function confirmAdminDelete(entity, id, label) {
+            pendingDelete = { entity, id, label };
+            document.getElementById('delete-modal-title').textContent = `Delete ${formatEntityTitle(entity)} Entry`;
+            document.getElementById('delete-modal-item-name').textContent = `Selected: ${label}`;
+            document.getElementById('admin-delete-modal-backdrop').classList.remove('hidden');
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('admin-delete-modal-backdrop').classList.add('hidden');
+            pendingDelete = { entity: null, id: null, label: null };
+        }
+
+        async function performAdminDelete() {
+            if (!pendingDelete.entity || !pendingDelete.id) return;
+
+            const { entity, id, label } = pendingDelete;
+            const btn = document.getElementById('btn-modal-confirm-delete');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="inline-block animate-spin mr-1">⌛</span> Deleting...';
+
+            try {
+                if (window.InfraMatDB && window.InfraMatDB[entity] && typeof window.InfraMatDB[entity].delete === 'function') {
+                    await window.InfraMatDB[entity].delete(id);
+                } else {
+                    const endpointMap = {
+                        'customers': `/api/customers/${id}`,
+                        'suppliers': `/api/suppliers/${id}`,
+                        'materials': `/api/materials/${id}`,
+                        'inward': `/api/raw-inward/${id}`,
+                        'orders': `/api/orders/${id}`,
+                        'vehicles': `/api/vehicles/${id}`,
+                        'trips': `/api/trips/${id}`,
+                        'diesel': `/api/diesel-logs/${id}`,
+                        'payments': `/api/payments/${id}`,
+                        'users': `/api/users/${id}`
+                    };
+                    const url = endpointMap[entity];
+                    if (url) {
+                        await fetch(url, { method: 'DELETE' });
+                    }
+                }
+
+                closeDeleteModal();
+                showAdminToast(`Deleted "${label}" successfully!`, 'success');
+                await loadAllAdminData();
+            } catch (err) {
+                console.error('Delete error:', err);
+                showAdminToast(`Failed to delete: ${err.message}`, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-trash-can"></i> Yes, Delete';
+            }
+        }
+
+        function formatEntityTitle(entity) {
+            const map = {
+                'customers': 'Customer',
+                'suppliers': 'Supplier',
+                'materials': 'Material Product',
+                'inward': 'Inward Receipt',
+                'orders': 'Order',
+                'vehicles': 'Vehicle',
+                'trips': 'Trip / Challan',
+                'diesel': 'Fuel Log',
+                'payments': 'Payment Record',
+                'users': 'User Account'
+            };
+            return map[entity] || 'Record';
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function escapeQuotes(str) {
+            if (!str) return '';
+            return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        }
+
+        function handleLogout() {
+            const confirmLogout = confirm("Are you sure you want to logout?");
+            if (!confirmLogout) return;
+            localStorage.removeItem('adminName');
+            localStorage.removeItem('userName');
+            localStorage.removeItem('userRole');
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('inframat_logged_in');
+            alert('Logged out successfully!');
+            window.location.href = (window.location.protocol === 'file:') ? '../../index.html' : '/'; 
+        }
+
+        function switchPage(pageId) {
+            const pages = [
+                'admin-dashboard', 'customers', 'suppliers', 'materials', 
+                'inward', 'raw-stock', 'orders', 'finished-stock', 
+                'vehicles', 'trips', 'fuel', 'finance', 'users'
+            ];
+
+            pages.forEach(p => {
+                const pageEl = document.getElementById('page-' + p);
+                const navEl = document.getElementById('nav-' + p);
+                if (pageEl) pageEl.classList.add('hidden');
+                if (navEl) {
+                    navEl.className = "nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5";
+                }
+            });
+
+            const activePage = document.getElementById('page-' + pageId);
+            const activeNav = document.getElementById('nav-' + pageId);
+            
+            if (activePage) activePage.classList.remove('hidden');
+            if (activeNav) {
+                activeNav.className = "nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition bg-gradient-to-r from-[#0057D9] to-[#0099FF] text-white shadow-sm shadow-blue-600/20 whitespace-nowrap flex items-center gap-2.5";
+            }
+        }
+
+        // Live Auto-Refresh every 5 seconds
+        setInterval(loadAllAdminData, 5000);
+
+        function viewSlipPhoto(photoUrl, tripNo, material, site) {
+            const sampleSVG = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" fill="%23f8fafc" rx="16"/><rect x="20" y="20" width="560" height="360" fill="%23ffffff" stroke="%23cbd5e1" stroke-width="2" rx="12"/><text x="50" y="70" font-family="sans-serif" font-size="20" font-weight="bold" fill="%230066cc">GB CONSTRUCTION (GANESH BHISE)</text><text x="50" y="100" font-family="sans-serif" font-size="13" font-weight="bold" fill="%23d97706">OFFICIAL RMC &amp; DAMBAR WEIGHT CHALLAN</text><line x1="50" y1="115" x2="550" y2="115" stroke="%23e2e8f0" stroke-width="2"/><text x="50" y="150" font-family="sans-serif" font-size="13" fill="%2364748b">Challan / Trip: <tspan font-weight="bold" fill="%230f172a">${tripNo || 'CHL-GB-8941'}</tspan></text><text x="320" y="150" font-family="sans-serif" font-size="13" fill="%2364748b">Status: <tspan font-weight="bold" fill="%2316a34a">DELIVERED &amp; SIGNED</tspan></text><text x="50" y="190" font-family="sans-serif" font-size="13" fill="%2364748b">Material: <tspan font-weight="bold" fill="%230066cc">${material || 'Ready-Mix Concrete'}</tspan></text><text x="50" y="240" font-family="sans-serif" font-size="13" fill="%2364748b">Destination Site: <tspan font-weight="bold" fill="%23d97706">${site || 'Highway Project Site'}</tspan></text><rect x="360" y="260" width="180" height="70" fill="%23f1f5f9" stroke="%2316a34a" stroke-width="1.5" rx="8"/><text x="380" y="295" font-family="cursive" font-size="18" fill="%2316a34a">Sunil Patil (Signed)</text><text x="380" y="318" font-family="sans-serif" font-size="10" fill="%2364748b">Site Receiver Signature</text></svg>`;
+
+            const existing = document.getElementById('admin-slip-modal-backdrop');
+            if (existing) existing.remove();
+
+            const modal = document.createElement('div');
+            modal.id = 'admin-slip-modal-backdrop';
+            modal.style.position = 'fixed';
+            modal.style.inset = '0';
+            modal.style.backgroundColor = 'rgba(15, 23, 42, 0.6)';
+            modal.style.backdropFilter = 'blur(4px)';
+            modal.style.zIndex = '10000';
+            modal.style.display = 'flex';
+            modal.style.alignItems = 'center';
+            modal.style.justifyContent = 'center';
+            modal.style.padding = '20px';
+
+            modal.innerHTML = `
+                <div style="background:#ffffff;border:1px solid #cbd5e1;border-radius:20px;max-width:580px;width:100%;padding:24px;color:#0f172a;font-family:'Plus Jakarta Sans', system-ui, sans-serif;box-shadow:0 25px 60px rgba(0,0,0,0.2);">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:1px solid #e2e8f0;padding-bottom:12px;">
+                        <div>
+                            <h3 style="font-size:16px;font-weight:800;margin:0;color:#0066cc;">Signed Delivery Slip / Weight Challan</h3>
+                            <span style="font-size:11px;color:#d97706;font-weight:600;">Trip: ${tripNo} • ${material}</span>
+                        </div>
+                        <button onclick="document.getElementById('admin-slip-modal-backdrop').remove()" style="background:transparent;border:none;color:#64748b;font-size:24px;cursor:pointer;">&times;</button>
+                    </div>
+                    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:8px;text-align:center;max-height:420px;overflow:hidden;display:flex;align-items:center;justify-content:center;">
+                        <img src="${photoUrl || sampleSVG}" alt="Delivery Slip" style="max-height:400px;max-width:100%;object-fit:contain;border-radius:8px;" />
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;">
+                        <span style="font-size:11px;color:#64748b;">Site: ${site}</span>
+                        <button onclick="document.getElementById('admin-slip-modal-backdrop').remove()" style="background:#0066cc;border:none;color:#fff;padding:8px 18px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">Close</button>
+                    </div>
+                </div>
+            `;
+            modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+            document.body.appendChild(modal);
+        }
+    </script>
+</body>
+</html>

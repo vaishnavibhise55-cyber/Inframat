@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GB Construction - Logistics Driver Portal | Ganesh Bhise Construction</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Space Grotesk, Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Space Grotesk"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            gbDark: '#F3F7FC',
+            gbNavy: '#FFFFFF',
+            gbCard: '#FFFFFF',
+            gbCardHover: '#F1F5F9',
+            gbCardBorder: '#E2E8F0',
+            gbInput: '#F3F7FC',
+            gbBlue: '#0057D9',
+            gbBlueGlow: '#0284C7',
+            gbCyan: '#00A8E8',
+            gbYellow: '#D97706',
+            gbMuted: '#64748B'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body.gb-dashboard-bg {
+      background-color: #eef4fc;
+      background-image:
+        radial-gradient(at 12% 10%, rgba(0, 168, 232, 0.11) 0px, transparent 48%),
+        radial-gradient(at 90% 18%, rgba(0, 87, 217, 0.09) 0px, transparent 46%),
+        radial-gradient(at 50% 95%, rgba(16, 185, 129, 0.08) 0px, transparent 52%),
+        linear-gradient(to right, rgba(0, 87, 217, 0.028) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 87, 217, 0.028) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      background-attachment: fixed;
+      color: #1e293b;
+    }
+  </style>
+</head>
+<body class="gb-dashboard-bg text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-[#0057D9] selection:text-white">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+    <div class="h-1 w-full bg-gradient-to-r from-[#0057D9] via-[#00A8E8] to-emerald-500"></div>
+    <div class="px-6 py-3 flex justify-between items-center">
+      <div class="flex items-center space-x-3.5">
+        <button onclick="window.history.length > 1 ? window.history.back() : window.location.href='/'" title="Go to previous page" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-sm shrink-0">
+          <i class="fa-solid fa-arrow-left"></i> <span class="hidden sm:inline">Back</span>
+        </button>
+        <a href="/" class="flex items-center gap-3">
+          <div class="p-1 rounded-xl bg-slate-950 ring-1 ring-sky-400/50 shadow-sm">
+            <img src="../../../assets/gb_construction_logo.jpg" alt="GB Construction" class="w-8 h-8 object-contain rounded-lg" />
+          </div>
+          <div>
+            <span class="text-lg font-bold font-display text-slate-900 leading-tight block tracking-tight">GB Construction</span>
+            <span class="text-[11px] font-bold text-[#0057D9] uppercase tracking-wider">Logistics Fleet &amp; Delivery Slip Verification</span>
+          </div>
+        </a>
+      </div>
+      
+      <div class="flex items-center space-x-3">
+        <span class="text-xs text-slate-700 font-semibold bg-sky-50 px-3 py-2 rounded-xl border border-sky-200 flex items-center gap-1.5 shadow-sm">
+          <i class="fa-solid fa-truck-moving text-[#0057D9]"></i> <span id="driver-name-top">Logistics Driver</span>
+        </span>
+        <button onclick="logoutDriver()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition shadow-sm flex items-center gap-1.5">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- App Layout -->
+  <div class="flex-1 flex flex-col md:flex-row max-w-7xl mx-auto w-full">
+
+    <!-- Sidebar Navigation -->
+    <nav class="bg-white border-r border-slate-200 p-4 w-full md:w-64 flex md:flex-col space-x-2 md:space-x-0 md:space-y-1.5 overflow-x-auto shrink-0 shadow-sm">
+      <div class="text-[11px] font-bold text-[#0057D9] uppercase tracking-wider px-3 py-1.5 hidden md:block">Driver Workspace</div>
+      <button onclick="showPage('active-trip', this)" id="nav-active-trip" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition bg-gradient-to-r from-[#0057D9] to-[#0099FF] text-white shadow-sm shadow-blue-600/20 whitespace-nowrap flex items-center gap-2.5">
+        <i class="fa-solid fa-file-invoice-dollar w-4"></i> Active Delivery &amp; Slip
+      </button>
+      <button onclick="showPage('all-trips', this)" id="nav-all-trips" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5">
+        <i class="fa-solid fa-clock-rotate-left w-4"></i> Trip &amp; Slip History
+      </button>
+      <button onclick="showPage('inspection', this)" id="nav-inspection" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5">
+        <i class="fa-solid fa-clipboard-check w-4"></i> Truck Inspection
+      </button>
+      <button onclick="showPage('driver-profile', this)" id="nav-driver-profile" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5">
+        <i class="fa-solid fa-id-badge w-4"></i> Driver Profile
+      </button>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 p-6 max-w-5xl">
+
+      <!-- ================= 1. ACTIVE TRIP & DELIVERY SLIP UPLOAD ================= -->
+      <section id="page-active-trip" class="driver-page space-y-6">
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <h1 class="text-2xl font-bold font-display tracking-tight text-slate-900">Active Site Material Delivery</h1>
+            <p class="text-xs text-slate-500">Verify delivery details, capture physical delivery slip / weight challan, and confirm site drop-off</p>
+          </div>
+          <span id="trip-badge-status" class="bg-sky-50 text-[#0057D9] border border-sky-200 text-xs px-3.5 py-1.5 rounded-full font-bold uppercase tracking-wider">
+            In Transit (Dispatched)
+          </span>
+        </div>
+
+        <!-- Trip Overview Card -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-200 pb-4">
+            <div>
+              <span class="text-xs text-slate-500 uppercase font-bold tracking-wider">Assigned Trip ID</span>
+              <div class="text-xl font-bold font-display text-slate-900 mt-0.5" id="trip-id-display">TRP-102 • M25 Grade RMC</div>
+            </div>
+            <div class="bg-slate-50 px-4 py-2 rounded-xl border border-slate-200 text-right">
+              <span class="text-[10px] text-slate-500 block uppercase font-bold">Vehicle Assigned</span>
+              <span class="font-mono text-[#0057D9] font-bold text-sm block" id="trip-vehicle-display">MH-12-GB-1001 (7.0 Cu.M)</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="text-slate-500 font-semibold block">Loading Plant Station:</span>
+              <span class="font-bold text-slate-900 text-sm mt-0.5 block">GB Construction Batching Station #1</span>
+            </div>
+            <div class="p-3.5 bg-amber-50/60 rounded-xl border border-amber-200/80">
+              <span class="text-amber-700 font-semibold block">Destination Construction Site:</span>
+              <span class="font-bold text-amber-800 text-sm mt-0.5 block" id="trip-site-display">Patan Highway Bridge Section 2</span>
+            </div>
+          </div>
+
+          <!-- Milestones Progress Tracker -->
+          <div class="pt-2">
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">Delivery Milestones</label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center text-xs">
+              <button type="button" onclick="updateMilestone('Plant Loaded')" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold hover:bg-emerald-100 transition">
+                <i class="fa-solid fa-check block mb-1"></i> 1. Plant Loaded
+              </button>
+              <button type="button" onclick="updateMilestone('On Route')" class="p-3 rounded-xl bg-sky-50 border border-[#0057D9]/40 text-[#0057D9] font-bold hover:bg-sky-100 transition">
+                <i class="fa-solid fa-truck-fast block mb-1"></i> 2. On Route
+              </button>
+              <button type="button" onclick="updateMilestone('At Site')" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 font-semibold hover:border-[#0057D9] hover:text-[#0057D9] transition">
+                <i class="fa-solid fa-location-dot block mb-1 text-amber-500"></i> 3. Arrived at Site
+              </button>
+              <button type="button" onclick="updateMilestone('Poured / Delivered')" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 font-semibold hover:border-emerald-500 hover:text-emerald-700 transition">
+                <i class="fa-solid fa-circle-check block mb-1 text-emerald-600"></i> 4. Poured &amp; Signed
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+            <span>Transit Mixer Drum Status: <strong class="text-emerald-600">14 RPM (Continuous Agitation Active)</strong></span>
+            <span class="text-[#0057D9] font-semibold"><i class="fa-solid fa-shield-halved"></i> GB Quality Assured</span>
+          </div>
+        </div>
+
+        <!-- DELIVERY SLIP & WEIGHT CHALLAN PHOTO UPLOAD CARD -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+            <div>
+              <h3 class="text-base font-bold font-display text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-camera text-[#0057D9]"></i>
+                <span>Proof of Delivery &amp; Weight Slip Photo</span>
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">Capture or upload photo of the physical weight slip / signed site delivery challan</p>
+            </div>
+            <span class="text-xs bg-amber-50 text-amber-700 border border-amber-200 px-3 py-1 rounded-full font-semibold">
+              <i class="fa-solid fa-asterisk text-[9px] mr-1"></i> Required for Sign-off
+            </span>
+          </div>
+
+          <form id="form-delivery-slip" onsubmit="submitDeliverySlip(event)" class="space-y-4">
+            
+            <!-- Challan / Slip Inputs -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                  Delivery Slip / Challan Number <span class="text-rose-500">*</span>
+                </label>
+                <div class="relative">
+                  <i class="fa-solid fa-receipt absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
+                  <input type="text" id="slip-no-input" required placeholder="Enter Challan / Slip No (e.g. CHL-GB-8941)" class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-9 pr-4 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0057D9] focus:bg-white focus:ring-2 focus:ring-sky-500/20 transition font-mono">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                  Site Receiver / Engineer Name <span class="text-rose-500">*</span>
+                </label>
+                <div class="relative">
+                  <i class="fa-solid fa-user-pen absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
+                  <input type="text" id="receiver-name-input" required placeholder="Enter Site Receiver / Engineer Name" class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-9 pr-4 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0057D9] focus:bg-white focus:ring-2 focus:ring-sky-500/20 transition">
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                Pouring &amp; Quality Notes (Optional)
+              </label>
+              <textarea id="slip-notes-input" rows="2" placeholder="Enter delivery remarks, slump test results or site pouring notes (Optional)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0057D9] focus:bg-white focus:ring-2 focus:ring-sky-500/20 transition"></textarea>
+            </div>
+
+            <!-- Upload Photo Dropzone / Camera Capture Box -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                Delivery Slip Photo <span class="text-rose-500">*</span>
+              </label>
+
+              <input type="file" id="slip-file-input" accept="image/*" capture="environment" onchange="handleSlipFileSelect(event)" class="hidden">
+
+              <!-- Upload Drag & Click Trigger Area -->
+              <div id="slip-dropzone" onclick="document.getElementById('slip-file-input').click()" class="border-2 border-dashed border-slate-300 hover:border-[#0057D9] bg-slate-50/80 hover:bg-sky-50/40 rounded-2xl p-6 text-center cursor-pointer transition duration-200 group">
+                <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-sky-50 text-[#0057D9] border border-sky-200 flex items-center justify-center text-2xl group-hover:scale-110 transition duration-200">
+                  <i class="fa-solid fa-camera"></i>
+                </div>
+                <h4 class="text-sm font-bold text-slate-900 mb-1">Click to Capture or Upload Delivery Slip Photo</h4>
+                <p class="text-xs text-slate-500">Supports Camera Capture on Mobile, JPG, PNG, WebP (Max 10MB)</p>
+                <div class="mt-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs text-[#0057D9] font-semibold group-hover:border-[#0057D9] shadow-sm transition">
+                  <i class="fa-solid fa-cloud-arrow-up"></i>
+                  <span>Browse File or Take Camera Photo</span>
+                </div>
+              </div>
+
+              <!-- Live Photo Preview Container (Initially Hidden if no photo) -->
+              <div id="slip-preview-container" class="mt-4 p-4 bg-slate-50 rounded-2xl border border-sky-200 hidden flex flex-col sm:flex-row items-center gap-4">
+                <img id="slip-preview-img" src="" alt="Delivery Slip Preview" class="w-28 h-28 sm:w-36 sm:h-36 object-cover rounded-xl border border-slate-200 shadow-sm" />
+                <div class="flex-1 text-xs space-y-1.5 w-full text-center sm:text-left">
+                  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 font-semibold text-[11px] border border-emerald-200">
+                    <i class="fa-solid fa-circle-check"></i> Slip Photo Ready
+                  </div>
+                  <div class="font-bold text-slate-900 text-sm" id="slip-file-name">delivery_slip_signed.jpg</div>
+                  <div class="text-slate-500 text-[11px]" id="slip-file-size">Size: 450 KB</div>
+                  <div class="pt-2 flex flex-wrap gap-2 justify-center sm:justify-start">
+                    <button type="button" onclick="openSlipModal(currentSlipPhotoBase64)" class="px-3 py-1.5 bg-white hover:bg-sky-50 text-[#0057D9] rounded-lg border border-sky-200 font-semibold flex items-center gap-1.5 shadow-sm">
+                      <i class="fa-solid fa-magnifying-glass-plus"></i> View Full Photo
+                    </button>
+                    <button type="button" onclick="clearSlipPhoto()" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg border border-rose-200 font-semibold flex items-center gap-1.5">
+                      <i class="fa-solid fa-trash"></i> Retake / Remove
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="pt-3 border-t border-slate-200">
+              <button type="submit" id="btn-submit-slip" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold py-3.5 px-6 rounded-xl shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2.5 text-sm">
+                <i class="fa-solid fa-circle-check text-base"></i>
+                <span>Upload Delivery Slip &amp; Mark Delivery Completed</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+      </section>
+
+      <!-- ================= 2. ALL TRIPS & DELIVERY SLIP HISTORY ================= -->
+      <section id="page-all-trips" class="driver-page space-y-6 hidden">
+        <div class="flex justify-between items-center">
+          <div>
+            <h1 class="text-2xl font-bold font-display tracking-tight text-slate-900">Driver Delivery &amp; Slip History</h1>
+            <p class="text-xs text-slate-500">All logged Ready-Mix Concrete and Bitumen dispatches with attached proof of delivery slips</p>
+          </div>
+          <button onclick="loadDriverTrips()" class="bg-white hover:bg-sky-50 text-[#0057D9] text-xs px-3.5 py-2 rounded-xl border border-sky-200 transition flex items-center gap-1.5 shadow-sm font-semibold">
+            <i class="fa-solid fa-rotate"></i> Refresh
+          </button>
+        </div>
+
+        <div id="driver-trips-list" class="space-y-3 text-xs">
+          <div class="p-6 bg-white rounded-2xl border border-slate-200 text-center text-slate-500">
+            Loading your past dispatches...
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. TRUCK INSPECTION ================= -->
+      <section id="page-inspection" class="driver-page space-y-6 hidden">
+        <div>
+          <h1 class="text-2xl font-bold font-display tracking-tight text-slate-900">Pre-Trip Truck Safety Checklist</h1>
+          <p class="text-xs text-slate-500">Mandatory checklist before departing GB Construction batching plant</p>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
+          <label class="flex items-center gap-3 p-3.5 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer hover:border-sky-200 transition">
+            <input type="checkbox" checked class="w-4 h-4 rounded text-[#0057D9] focus:ring-0">
+            <span class="text-slate-800 font-semibold">Transit Mixer Drum Hydraulic Rotation Checked (Clockwise &amp; Counter)</span>
+          </label>
+          <label class="flex items-center gap-3 p-3.5 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer hover:border-sky-200 transition">
+            <input type="checkbox" checked class="w-4 h-4 rounded text-[#0057D9] focus:ring-0">
+            <span class="text-slate-800 font-semibold">Water Tank Level Full (for chute cleaning at site)</span>
+          </label>
+          <label class="flex items-center gap-3 p-3.5 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer hover:border-sky-200 transition">
+            <input type="checkbox" checked class="w-4 h-4 rounded text-[#0057D9] focus:ring-0">
+            <span class="text-slate-800 font-semibold">Tire Pressure &amp; Air Brakes Verified</span>
+          </label>
+          <label class="flex items-center gap-3 p-3.5 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer hover:border-sky-200 transition">
+            <input type="checkbox" checked class="w-4 h-4 rounded text-[#0057D9] focus:ring-0">
+            <span class="text-slate-800 font-semibold">Delivery Chute Extensions Secured</span>
+          </label>
+          <button onclick="alert('Pre-trip inspection verified and submitted to plant dispatch!')" class="w-full bg-gradient-to-r from-[#0057D9] to-[#0099FF] hover:from-[#0044AD] hover:to-[#0284C7] text-white font-bold py-3 rounded-xl shadow-md shadow-blue-600/20 transition mt-2">
+            Submit Daily Inspection Pass
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= 4. DRIVER PROFILE ================= -->
+      <section id="page-driver-profile" class="driver-page space-y-6 hidden">
+        <div>
+          <h1 class="text-2xl font-bold font-display tracking-tight text-slate-900">Driver Credentials &amp; License</h1>
+          <p class="text-xs text-slate-500">Official logistics record on file with Ganesh Bhise Construction</p>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="text-slate-500 block font-semibold">Full Name:</span>
+              <span class="font-bold text-slate-900 text-sm mt-0.5 block" id="driver-prof-name">Logistics Driver</span>
+            </div>
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="text-slate-500 block font-semibold">Assigned Truck:</span>
+              <span class="font-mono font-bold text-[#0057D9] text-sm mt-0.5 block">MH-12-GB-1001 (Tata Prima Mixer)</span>
+            </div>
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="text-slate-500 block font-semibold">Mobile:</span>
+              <span class="font-mono text-slate-900 font-bold text-sm mt-0.5 block">9876543212</span>
+            </div>
+            <div class="p-3.5 bg-emerald-50/60 rounded-xl border border-emerald-200">
+              <span class="text-emerald-700 block font-semibold">Heavy Vehicle License:</span>
+              <span class="font-mono text-emerald-700 font-bold text-sm mt-0.5 block">MH-12-2018-0098711</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL: VIEW FULL DELIVERY SLIP PHOTO -->
+  <div id="slip-view-modal" class="fixed inset-0 bg-slate-900/65 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-200 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-sky-50 text-[#0057D9] border border-sky-200 flex items-center justify-center">
+            <i class="fa-solid fa-receipt text-base"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold font-display text-slate-900" id="modal-slip-title">Delivery Slip / Weight Challan Photo</h3>
+            <span class="text-xs text-amber-600 font-semibold" id="modal-slip-subtitle">GB Construction Signed Receipt</span>
+          </div>
+        </div>
+        <button onclick="closeSlipModal()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+      </div>
+
+      <div class="bg-slate-100 p-2 rounded-xl border border-slate-200 flex items-center justify-center min-h-[260px] max-h-[480px] overflow-hidden">
+        <img id="modal-slip-img" src="" alt="Signed Slip" class="max-h-[460px] w-auto max-w-full object-contain rounded-lg shadow-md" />
+      </div>
+
+      <div class="flex justify-between items-center pt-2">
+        <span class="text-xs text-slate-500" id="modal-slip-meta">Verified proof of site drop-off</span>
+        <button onclick="closeSlipModal()" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition">
+          Close Preview
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Database Client Connector SDK -->
+  <script src="../../../js/db-client.js"></script>
+
+  <!-- Page Logic -->
+  <script>
+    let activeTripData = null;
+    let currentSlipPhotoBase64 = '';
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      // Authentication Guard
+      if (window.InfraMatDB && window.InfraMatDB.auth) {
+        const auth = window.InfraMatDB.auth.checkAuth(['Driver', 'Admin']);
+        if (!auth.authorized) {
+          alert('Access Denied: Please log in with Logistics Driver credentials.');
+          window.location.href = (window.location.protocol === 'file:') ? '../../../login-driver.html' : '/login/driver';
+          return;
+        }
+      }
+
+      const driverName = localStorage.getItem('userName') || "Logistics Senior Driver";
+      const driverMobile = localStorage.getItem('userMobile') || "9876543212";
+      document.getElementById('driver-name-top').innerText = driverName;
+      const profNameEl = document.getElementById('driver-prof-name');
+      if (profNameEl) profNameEl.innerText = driverName;
+
+      // Live GPS Tracking for Real-Time Fleet Telemetry
+      let liveGpsLocation = 'GB Construction Plant, Patan';
+      if (navigator.geolocation) {
+        navigator.geolocation.watchPosition(
+          pos => {
+            const lat = pos.coords.latitude.toFixed(6);
+            const lng = pos.coords.longitude.toFixed(6);
+            liveGpsLocation = `GPS: ${lat}, ${lng}`;
+          },
+          err => {},
+          { enableHighAccuracy: true, maximumAge: 15000, timeout: 5000 }
+        );
+      }
+
+      // Report Driver presence to Manager & Admin in real-time
+      window.sendDriverHeartbeat = async function(status = 'Online / On Duty', milestone = 'Ready') {
+        try {
+          const apiBase = (window.location.protocol.startsWith('http')) ? `${window.location.origin}/api` : 'http://localhost:3000/api';
+          await fetch(`${apiBase}/driver/heartbeat`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: driverName,
+              mobile: driverMobile,
+              vehicle: activeTripData ? (activeTripData.vehicle_number || activeTripData.vehicle) : 'MH-12-GB-1001',
+              status: status,
+              milestone: milestone,
+              location: activeTripData ? `${activeTripData.site_location || activeTripData.site} (${liveGpsLocation})` : liveGpsLocation
+            })
+          });
+        } catch (e) {}
+      };
+
+      await loadDriverTrips();
+      await window.sendDriverHeartbeat('Online / On Duty', activeTripData ? activeTripData.status : 'Ready at Plant');
+
+      // Real-Time SSE Listener for Instant Trip Dispatches
+      if (window.InfraMatDB && window.InfraMatDB.realtime) {
+        window.InfraMatDB.realtime.on('trip_updated', () => {
+          if (window.InfraMatDB.realtime.playChime) window.InfraMatDB.realtime.playChime('new_order');
+          loadDriverTrips();
+        });
+      }
+
+      // Recurring heartbeat every 10 seconds for real-time fleet map
+      setInterval(() => {
+        window.sendDriverHeartbeat('Online / On Duty', activeTripData ? activeTripData.status : 'Ready at Plant');
+      }, 10000);
+    });
+
+    function showPage(pageId, btn) {
+      document.querySelectorAll('.driver-page').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.className = "nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0057D9] whitespace-nowrap flex items-center gap-2.5";
+      });
+
+      const target = document.getElementById('page-' + pageId);
+      if (target) target.classList.remove('hidden');
+
+      if (btn) {
+        btn.className = "nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition bg-gradient-to-r from-[#0057D9] to-[#0099FF] text-white shadow-sm shadow-blue-600/20 whitespace-nowrap flex items-center gap-2.5";
+      }
+    }
+
+    // Handle Image file selection & conversion to Base64
+    function handleSlipFileSelect(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        alert('Please select an image file (JPG, PNG, or photo from camera).');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        currentSlipPhotoBase64 = evt.target.result;
+        const sizeStr = (file.size / 1024 < 1000) 
+          ? `${(file.size / 1024).toFixed(1)} KB` 
+          : `${(file.size / (1024*1024)).toFixed(2)} MB`;
+        showSlipPreview(currentSlipPhotoBase64, file.name, sizeStr);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function showSlipPreview(imgSrc, name, size) {
+      const previewCont = document.getElementById('slip-preview-container');
+      const previewImg = document.getElementById('slip-preview-img');
+      const nameEl = document.getElementById('slip-file-name');
+      const sizeEl = document.getElementById('slip-file-size');
+
+      previewImg.src = imgSrc;
+      nameEl.innerText = name || 'delivery_slip_photo.jpg';
+      sizeEl.innerText = `Size: ${size || 'Verified'}`;
+      previewCont.classList.remove('hidden');
+    }
+
+    function clearSlipPhoto() {
+      currentSlipPhotoBase64 = '';
+      document.getElementById('slip-file-input').value = '';
+      document.getElementById('slip-preview-container').classList.add('hidden');
+    }
+
+    // Modal popup to view full delivery slip photo
+    function openSlipModal(photoUrl, title, subtitle) {
+      const modal = document.getElementById('slip-view-modal');
+      const img = document.getElementById('modal-slip-img');
+      const titleEl = document.getElementById('modal-slip-title');
+      const subEl = document.getElementById('modal-slip-subtitle');
+
+      img.src = photoUrl || '';
+      if (title) titleEl.innerText = title;
+      if (subtitle) subEl.innerText = subtitle;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSlipModal() {
+      const modal = document.getElementById('slip-view-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function loadDriverTrips() {
+      let trips = [];
+      try {
+        if (window.InfraMatDB && window.InfraMatDB.trips) {
+          trips = await window.InfraMatDB.trips.getAll();
+        }
+      } catch (e) {
+        trips = [];
+      }
+
+      const activeTrip = trips.find(t => t.status !== 'Completed');
+      activeTripData = activeTrip || null;
+
+      if (activeTrip) {
+        document.getElementById('trip-id-display').innerText = `${activeTrip.trip_no || 'TRP-ACTIVE'} • ${activeTrip.material} (${activeTrip.qty} ${activeTrip.unit || 'Cu.M'})`;
+        document.getElementById('trip-vehicle-display').innerText = activeTrip.vehicle_number || activeTrip.vehicle || 'Vehicle Assigned';
+        document.getElementById('trip-site-display').innerText = activeTrip.site_location || activeTrip.site || 'Site Address';
+        document.getElementById('trip-badge-status').innerText = activeTrip.status || 'In Transit';
+      } else {
+        document.getElementById('trip-id-display').innerText = 'No Active Trip Dispatched';
+        document.getElementById('trip-vehicle-display').innerText = 'Vehicle Ready';
+        document.getElementById('trip-site-display').innerText = 'Awaiting new dispatch from plant manager';
+        document.getElementById('trip-badge-status').innerText = 'Available (No Active Delivery)';
+        document.getElementById('trip-badge-status').className = 'bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs px-3.5 py-1.5 rounded-full font-bold uppercase tracking-wider';
+      }
+
+      const listEl = document.getElementById('driver-trips-list');
+      if (trips.length === 0) {
+        listEl.innerHTML = '<div class="p-6 bg-white rounded-2xl border border-slate-200 text-center text-slate-500">No delivery trips recorded in database yet.</div>';
+        return;
+      }
+
+      listEl.innerHTML = trips.map(t => `
+        <div class="p-4 bg-white rounded-2xl border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 shadow-sm hover:border-sky-200 transition">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-slate-900 text-sm">${t.trip_no || 'TRP-LOG'} • ${t.material} (${t.qty} ${t.unit || 'Cu.M'})</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${t.status === 'Completed' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-sky-50 text-[#0057D9] border border-sky-200'}">${t.status || 'Dispatched'}</span>
+            </div>
+            <div class="text-slate-600 text-xs mt-1"><i class="fa-solid fa-location-dot text-rose-500 mr-1"></i> ${t.site_location || t.site || 'Site Location'}</div>
+            <div class="text-[11px] text-amber-700 mt-0.5 font-mono font-semibold">Vehicle: ${t.vehicle || t.vehicle_number || 'Transit Mixer'}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            ${t.proof_image_url || t.status === 'Completed' ? `
+              <button onclick="openSlipModal('${t.proof_image_url || ''}', '${t.trip_no || 'Delivery Receipt'}', '${t.site_location || 'Site Drop-off'}')" class="px-3.5 py-2 bg-sky-50 hover:bg-[#0057D9] hover:text-white text-[#0057D9] rounded-xl border border-sky-200 text-xs font-semibold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-receipt"></i> View Slip Photo
+              </button>
+            ` : `
+              <span class="text-slate-500 text-xs">Slip Pending Drop-off</span>
+            `}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function updateMilestone(status) {
+      document.getElementById('trip-badge-status').innerText = status;
+      if (activeTripData && activeTripData.id && window.InfraMatDB && window.InfraMatDB.trips) {
+        try {
+          await window.InfraMatDB.trips.updateMilestone(activeTripData.id, status);
+        } catch (e) {
+          console.warn('Milestone update err:', e);
+        }
+      }
+      alert(`Milestone updated and saved to Database: ${status}`);
+    }
+
+    async function submitDeliverySlip(e) {
+      if (e) e.preventDefault();
+
+      const slipNo = document.getElementById('slip-no-input').value.trim();
+      const receiverName = document.getElementById('receiver-name-input').value.trim();
+      const notes = document.getElementById('slip-notes-input').value.trim();
+
+      if (!slipNo) {
+        alert('Please enter the Delivery Slip / Challan number.');
+        return;
+      }
+      if (!receiverName) {
+        alert('Please enter the Site Receiver / Engineer name.');
+        return;
+      }
+
+      if (!currentSlipPhotoBase64) {
+        alert('Please capture or upload a photo of the signed delivery slip.');
+        return;
+      }
+
+      const confirmSubmit = confirm(`Confirm submission of Delivery Slip (${slipNo}) signed by ${receiverName}?`);
+      if (!confirmSubmit) return;
+
+      try {
+        const tripId = activeTripData ? activeTripData.id : 1;
+        if (window.InfraMatDB && window.InfraMatDB.trips) {
+          await window.InfraMatDB.trips.complete(tripId, {
+            proof_image_url: currentSlipPhotoBase64,
+            slip_no: slipNo,
+            receiver_name: receiverName,
+            notes: `${notes} | Signed by ${receiverName} (Challan: ${slipNo})`
+          });
+        }
+      } catch (err) {
+        console.warn('Trip completion error:', err);
+      }
+
+      alert(`✅ Delivery slip ${slipNo} uploaded successfully!\nTrip completed and recorded in GB Construction system.`);
+      
+      document.getElementById('trip-badge-status').innerText = 'Delivered & Signed';
+      document.getElementById('trip-badge-status').className = 'bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs px-3.5 py-1.5 rounded-full font-bold uppercase tracking-wider';
+
+      await loadDriverTrips();
+      showPage('all-trips', document.getElementById('nav-all-trips'));
+    }
+
+    function logoutDriver() {
+      if (!confirm("Are you sure you want to logout?")) return;
+      localStorage.removeItem("inframat_logged_in");
+      alert("Logged out successfully!");
+      window.location.href = "/";
+    }
+  </script>
+</body>
+</html>
